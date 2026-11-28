@@ -913,7 +913,7 @@ function officinaCard() {   // v13: registro dell'Officina (idee provate sui dat
 }
 function codaCard() {   // v18: coda dello statistico (idee da provare e loro stato), chiave «coda» del desk Meme
   const cd = STORES.meme.D.coda; if (!cd || !(cd.r || []).length) return [];
-  const pill = s => /^scartat/i.test(s) ? ['scartata', 'r'] : /^(fatt|accesa)/i.test(s) ? [/^accesa/i.test(s) ? 'accesa' : 'fatta', 'g'] : ['in coda', 'p'];
+  const pill = s => /^scartat/i.test(s) ? ['scartata', 'r'] : /^accettat/i.test(s) ? ['accettata', 'g'] : /^(fatt|accesa)/i.test(s) ? [/^accesa/i.test(s) ? 'accesa' : 'fatta', 'g'] : ['in coda', 'p'];
   const aperte = cd.r.filter(r => pill(r[4] || '')[0] === 'in coda').length;
   const rows = cd.r.map(([n, desk, nome, perche, stato]) => { const [el, ec] = pill(stato || '');
     return `<div class="retrow offrow"><div class=en><b>${esc(nome)}</b><small>${desk === 'major' ? 'Major' : 'Meme'} · idea ${esc(n)}</small><small class=offnote>Perché: ${esc(perche)}</small><small class=offnote>Stato: ${esc(stato)}</small></div>`
