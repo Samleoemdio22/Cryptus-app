@@ -911,13 +911,23 @@ function officinaCard() {   // v13: registro dell'Officina (idee provate sui dat
   return [['off_ideas', `<div class="card retgroup"><h3>Idee provate sui dati passati<span class=cnt>${off.n} in tutto</span></h3>`
     + `<div class=offintro>Prima di accendere una strategia Cryptus la prova sullo storico. Qui ci sono tutte le prove, anche quelle andate male: più idee si provano, più forte deve essere la prova perché una sembri buona. I risultati sullo storico non sono una promessa.</div>${rows}</div>`]];
 }
+function codaCard() {   // v18: coda dello statistico (idee da provare e loro stato), chiave «coda» del desk Meme
+  const cd = STORES.meme.D.coda; if (!cd || !(cd.r || []).length) return [];
+  const pill = s => /^scartat/i.test(s) ? ['scartata', 'r'] : /^(fatt|accesa)/i.test(s) ? [/^accesa/i.test(s) ? 'accesa' : 'fatta', 'g'] : ['in coda', 'p'];
+  const aperte = cd.r.filter(r => pill(r[4] || '')[0] === 'in coda').length;
+  const rows = cd.r.map(([n, desk, nome, perche, stato]) => { const [el, ec] = pill(stato || '');
+    return `<div class="retrow offrow"><div class=en><b>${esc(nome)}</b><small>${desk === 'major' ? 'Major' : 'Meme'} · idea ${esc(n)}</small><small class=offnote>Perché: ${esc(perche)}</small><small class=offnote>Stato: ${esc(stato)}</small></div>`
+      + `<div class=ev><span class="pi ${ec}">${el}</span></div></div>`; }).join('');
+  return [['coda_ideas', `<div class="card retgroup"><h3>Idee in coda<span class=cnt>${aperte} da provare</span></h3>`
+    + `<div class=offintro>Le idee nuove che Cryptus sta studiando, con il motivo economico scritto prima di guardare i numeri. A ogni giro ne esamina almeno una: se passa la prova sullo storico si accende su carta, se no resta qui come scartata.</div>${rows}</div>`]];
+}
 function renderDiario() {
   const dia = ((STORES.meme.D.dia || {}).m || []).slice().sort((a, b) => b[0] - a[0]);
   const KL = {resoconto: ['Resoconto', 'g'], giro: ['Giro', 'p'], cambio: ['Modifica', 'o']};
   const items = dia.map((m, i) => { const [lab, c] = KL[m[1]] || [m[1], 'n'];
     return ['dia_' + m[0], `<div class="card diary"><div class=dhead><span class="pi ${c}">${esc(lab)}</span><span class=dt>${esc(dt(m[0]))}</span></div><div class=dbody>${diaryText(m[2] || '')}</div></div>`]; });
   patch([['dia_head', `<div class=intro><div class=desc>Quello che Cryptus ha visto, cambiato e proposto: il resoconto delle 8 e i giri delle 10, 13, 16, 19 e 22:15. Stesso testo che arriva su Telegram. Sotto il messaggio più recente, tutte le idee provate sui dati passati.</div></div>`]]
-    .concat(items.slice(0, 1), officinaCard(), items.length ? items.slice(1) : [['dia_none', '<div class=card><div class=empty>Il diario si riempie da domani: il primo resoconto arriva alle 08:00.</div></div>']]));
+    .concat(items.slice(0, 1), codaCard(), officinaCard(), items.length ? items.slice(1) : [['dia_none', '<div class=card><div class=empty>Il diario si riempie da domani: il primo resoconto arriva alle 08:00.</div></div>']]));
 }
 function renderOverview() {
   const inc = includedBooks(), s0 = D.sum.s0, tot = deskTotals();
