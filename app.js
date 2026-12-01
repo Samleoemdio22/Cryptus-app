@@ -796,7 +796,9 @@ function majorCard(k) {
   const cal = ((x.cal && x.cal.next) || []).slice(0, 3).map(e => `<div class=mxr><span>${esc(dt(e[0]))}</span><b>${esc(e[1])}</b></div>`).join('') || '<div class=empty>Nessun evento nei prossimi giorni.</div>';
   const al = x.alloc, lbl = {M1_scalp: 'Scalping', M2_day: 'Day', M3_trend: 'Trend', M4_range: 'Rimbalzo', M5_rot: 'Rotazione', M6_contra: 'Contrarian', M7_dca: 'Accumulo', M8_astra: 'Trend Astra'};
   const famGone = b => b === 'M1_scalp' ? !!(bk('SC_BTC') && bk('SC_BTC').retired) : !!(bk(b) && bk(b).retired);
-  const alloc = al && al.w ? Object.entries(al.w).filter(([b]) => !famGone(b)).sort((a, b) => b[1] - a[1]).map(([b, w]) => `<span class=mxw><i style="width:${Math.round(w * 100 / 0.3 * 100) / 100}%"></i>${esc(lbl[b] || b)} ${f(w * 100, 0)}%</span>`).join('') : '<div class=empty>In calcolo.</div>';
+  const fondo = al && al.mode === 'fondo', fmax = fondo ? Math.max(...Object.values(al.w || {}), 0.01) : 0.3;
+  const alloc = fondo ? Object.entries(al.w || {}).sort((a, b) => b[1] - a[1]).map(([b, w]) => `<span class=mxw><i style="width:${Math.round(w * 10000 / fmax) / 100}%"></i>${esc(shortBook(b))} ${f(w * 100, 0)}%</span>`).join('')
+    : al && al.w ? Object.entries(al.w).filter(([b]) => !famGone(b)).sort((a, b) => b[1] - a[1]).map(([b, w]) => `<span class=mxw><i style="width:${Math.round(w * 100 / 0.3 * 100) / 100}%"></i>${esc(lbl[b] || b)} ${f(w * 100, 0)}%</span>`).join('') : '<div class=empty>In calcolo.</div>';
   const mains = mainBooks(), beat = mains.filter(b => bk(b).vsBtc != null && bk(b).vsBtc > 0).length;
   const v = (x.votes || []).find(v => !(bk(v[1]) && bk(v[1]).retired));
   const vote = v ? `<div class=mxr><span>${esc(dt(v[0]))} · ${esc(shortBook(v[1]))} ${esc((v[2] || '').replace('USDT', ''))} ${esc(v[3])}</span><b class=${v[4] ? 'pos' : 'neg'}>${v[4] ? 'approvato' : 'bocciato'}</b></div>` : '<div class=empty>Nessuna votazione ancora: si vota sui trade grossi e su ogni ingresso di Trend, Rotazione, Contrarian e Trend Astra.</div>';
@@ -809,7 +811,8 @@ function majorCard(k) {
       <div class=mxb><div class=k>Pagella</div><div class="v ${beat ? 'pos' : 'neu'}">${beat}/${mains.length}</div><small>battono BTC fermo (${x.bh == null ? '–' : sg(x.bh) + f(x.bh, 2) + '%'})</small></div>
     </div>
     <div class=mxs><div class=k>Calendario notizie <small>(niente ingressi da 30 minuti prima a un’ora dopo)</small></div>${cal}</div>
-    <div class=mxs><div class=k>Allocatore <small>per ora solo propone, non sposta i soldi</small></div><div class=mxws>${alloc}</div></div>
+    ${fondo ? `<div class=mxs><div class=k>Fondo <small>virtuale, nessun ordine: mette insieme le prove a rischio uguale · €${f(al.value, 2)} (${sg(al.pct)}${f(al.pct, 2)}%) da ${al.giorni} giorni</small></div><div class=mxws>${alloc}</div></div>`
+      : `<div class=mxs><div class=k>Allocatore <small>per ora solo propone, non sposta i soldi</small></div><div class=mxws>${alloc}</div></div>`}
     <div class=mxs><div class=k>Consiglio <small>ultima votazione</small></div>${vote}</div></div>`];
 }
 function pagellaCard(k, b, B) {
