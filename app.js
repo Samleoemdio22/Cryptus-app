@@ -869,6 +869,11 @@ function ecoRow(k, e, bs, s0, ps, extra) {
   return `<div class="eco${extra && /^in pausa/.test(extra) ? ' paused' : ''}${dup ? ' dup' : ''}" data-t="${k}"><div class=en><b>${esc(e[0])}</b><small>${esc(note)}</small></div>${spark(totalSeries(bs), eq >= st)}<div class=ev>${E(eq, 0)}<small class=${cls(p)}>${sg(p)}${f(p)}%</small></div></div>`;
 }
 function histLine() {
+  const c = PG().conto;   // v20: conto ufficiale del Giudice (tutti e due i desk, in euro, senza gemelli né doppioni, ritirati compresi)
+  if (c && c.eur != null && c.partenza_eur) {
+    const ce = x => (x < 0 ? '−' : '') + '€' + f(Math.abs(x), 0), p = c.eur / c.partenza_eur * 100;
+    return `<button type=button class=histline data-t=retired><span>Conto ufficiale, tutto il progetto</span><b>${ce(c.eur)} <small>su ${ce(c.partenza_eur)}</small> <span class=${cls(p)}>${sg(p)}${f(p, 1)}%</span></b></button>`;
+  }
   const hb = histBooks(); if (!hb.length || !retiredBooks().length) return '';
   const s0 = D.sum.s0, eq = hb.reduce((a, b) => a + bk(b).eq, 0), st = s0 * hb.length, p = (eq / st - 1) * 100;
   return `<button type=button class=histline data-t=retired><span>Conto storico, anche i ritirati</span><b>${E(eq, 0)} <small>su ${E(st, 0)}</small> <span class=${cls(p)}>${sg(p)}${f(p, 1)}%</span></b></button>`;
