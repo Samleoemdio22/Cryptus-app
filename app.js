@@ -58,7 +58,9 @@ const ICON={Scout:"<circle cx='11' cy='11' r='7'/><path d='M21 21l-4.3-4.3'/>",F
 Object.assign(ICON, {Anagrafe: "<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2.2'/><path d='M5.5 16c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4M15 10h3M15 14h3'/>",
  Classifica: "<path d='M4 6h16M4 12h11M4 18h6'/>", Bilancia: "<path d='M12 3v18M7 21h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z'/>",
  Quotazioni: "<path d='M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.4l6-.8z'/>",
- Cercatore: "<circle cx='10' cy='10' r='6'/><path d='M20 20l-5.6-5.6M8 10h4M10 8v4'/>"});
+ Cercatore: "<circle cx='10' cy='10' r='6'/><path d='M20 20l-5.6-5.6M8 10h4M10 8v4'/>",
+ Giocatore: "<circle cx='12' cy='7' r='3.5'/><path d='M5 21c.8-4 3.6-6.5 7-6.5s6.2 2.5 7 6.5'/><path d='M16.5 3.5l2 2'/>"});
+A.Giocatore = ['Giocatore', '#ff8a3d', 'decide da solo le mosse della Gara, fino a 5 turni al giorno'];
 Object.assign(ICON, {Pagellista: "<path d='M9 3h6l1 2h3v16H5V5h3z'/><path d='M9 12l2 2 4-4'/>", 'Anti-inseguimento': "<circle cx='12' cy='12' r='9'/><path d='M5.6 5.6l12.8 12.8'/>",
  'Segugio lento': "<path d='M3 17l6-6 4 4 8-8'/><path d='M14 7h7v7'/>", Esattore: "<circle cx='12' cy='12' r='9'/><path d='M12 7v10M9 9.5c0-1.4 1.3-2.5 3-2.5s3 1 3 2.2c0 2.8-6 1.8-6 4.6 0 1.3 1.3 2.2 3 2.2s3-1.1 3-2.5'/>"});
 const BOOK_NAME={A_spec:'Prudente A · chiude a −6%',B_wide:'Prudente B · chiude a −12%',C_spec_4h:'Prudente C · chiude dopo 4 ore',D_wide_noregime:'Prudente D · anche a mercato debole',
@@ -402,7 +404,8 @@ function bk(b) {
     paused: !!(fl.paused || (b in pausedMap)), paused_reason: fl.paused_reason || pausedMap[b] || null,
     duplicate_of: fl.duplicate_of || (!fl.retired && typeof exclMap[b] === 'string' && /^duplicato/.test(exclMap[b]) ? exclMap[b] : null),
     exclude_from_totals: !!(fl.exclude_from_totals || (b in exclMap)),
-    off: fl.off || null, retired: fl.retired || null, observation: fl.observation || null, vsBtc: v[12] ?? null, gross: v[13] ?? null, fees: v[14] ?? null, t1h: v[15] ?? null};
+    off: fl.off || null, retired: fl.retired || null, observation: fl.observation || null, vsBtc: v[12] ?? null, gross: v[13] ?? null, fees: v[14] ?? null, t1h: v[15] ?? null,
+    gara: fl.gara || null};
 }
 function liveAgents(list) {
   const ag = D.ag2 || D.ag || {};
@@ -411,7 +414,8 @@ function liveAgents(list) {
 function liveLabs() { return [...new Set(Object.keys(D.sum.eco || {}).filter(e => !hiddenEco(e)).flatMap(e => (ECO[e] && ECO[e].labs) || []))]; }
 function ecoOf(b) { const v = bk(b); const base = (v && v.base) || b; for (const [k, e] of Object.entries(D.sum.eco || {})) if (e[1].includes(base)) return k; return null; }
 function booksOf(e) { if (e === 'paused') return pausedBooks(); return visibleBooks().filter(b => ecoOf(b) === e && !bk(b).paused); }
-function mainBooks() { return visibleBooks().filter(b => bk(b) && !bk(b).lab && !bk(b).retired); }
+function mainBooks() { return visibleBooks().filter(b => bk(b) && !bk(b).lab && !bk(b).retired && !bk(b).gara); }   // v21: i giocatori della Gara hanno la loro scheda
+function garaEco(k) { const ev = D.sum && D.sum.eco && D.sum.eco[k]; return !!(ev && ev[1].length && ev[1].every(b => bk(b) && bk(b).gara)); }
 function retiredBooks() { return visibleBooks().filter(b => bk(b) && !bk(b).lab && bk(b).retired); }
 function histBooks() { return visibleBooks().filter(b => bk(b) && !bk(b).lab); }
 function pausedBooks() { return mainBooks().filter(b => bk(b).paused); }
@@ -640,10 +644,10 @@ function chart(id, sets, base) {
   const wrap = cv.parentElement; const em = wrap.querySelector('.chartempty');
   if (all.length < 2) { if (!em) wrap.insertAdjacentHTML('beforeend', '<div class="chartempty sk"><div class="skl chart"></div><span>Il grafico compare dopo i primi minuti di dati</span></div>'); return; }
   if (em) em.remove();
-  const ds = sets.map(([b, ser, col, fill]) => {
+  const ds = sets.map(([b, ser, col, fill, dash]) => {
     let bg = 'transparent';
     if (fill) { const g = cv.getContext('2d').createLinearGradient(0, 0, 0, cv.clientHeight || 185); g.addColorStop(0, col + '55'); g.addColorStop(1, 'rgba(0,0,0,0)'); bg = g; }
-    return {label: b, data: ser.map(p => ({x: p[0] * 1000, y: eur(p[1])})), borderColor: col, borderWidth: fill ? 2.3 : 1.6, pointRadius: 0, pointHoverRadius: 3, fill: !!fill, backgroundColor: bg, tension: .3};
+    return {label: b, data: ser.map(p => ({x: p[0] * 1000, y: eur(p[1])})), borderColor: col, borderWidth: fill ? 2.3 : 1.6, borderDash: dash || [], pointRadius: 0, pointHoverRadius: 3, fill: !!fill, backgroundColor: bg, tension: .3};
   });
   const x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0]));
   const ys = all.map(p => eur(p[1])).concat([base]); let y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -943,7 +947,7 @@ function renderOverview() {
   const w = inc.reduce((a, b) => a + bk(b).w, 0), l = inc.reduce((a, b) => a + bk(b).l, 0), cl = inc.reduce((a, b) => a + bk(b).closed, 0);
   const ps = positions();
   const isObs = e => { const m = e[1].filter(b => D.sum.b[b] && !bk(b).lab && !hiddenBook(b) && !bk(b).paused); return m.length > 0 && m.every(b => bk(b).observation); };   // v16: le strategie in osservazione hanno una scheda loro
-  const ecoRows = want => Object.entries(D.sum.eco).filter(([k, e]) => !ecoPaused(k) && !hiddenEco(k) && isObs(e) === want).map(([k, e]) => {
+  const ecoRows = want => Object.entries(D.sum.eco).filter(([k, e]) => !ecoPaused(k) && !hiddenEco(k) && !garaEco(k) && isObs(e) === want).map(([k, e]) => {
     const mains = e[1].filter(b => D.sum.b[b] && !bk(b).lab && !hiddenBook(b) && !bk(b).paused);
     if (mains.length) return ecoRow(k, e, mains, s0, ps);
     if (k === 'm_scalp') {
@@ -996,7 +1000,7 @@ function renderEco(e) {
   patch([
     [p + 'desc', `<div class=intro>${banner}${dupNote}<div class=desc>${esc(desc)}</div>${bs.length > 1 ? '<div class=chips></div>' : ''}</div>`,
       {after: el => syncChips(el, e, bs, b), feed: el => syncChips(el, e, bs, b)}],
-    heroCard(hk, 'In prova · ' + esc(name), B.eq, B.eq - s0, B.pct, B.w, B.l, [['% vinti', B.wr == null ? '–' : f(B.wr, 0) + '%'], ['Calo max', `<span class=${B.dd < 0 ? 'neg' : 'neu'}>${f(B.dd, 1)}%</span>`], ['Chiusi', B.closed]], judgeLine(b)),
+    heroCard(hk, (B.gara ? 'Gara · ' : 'In prova · ') + esc(name), B.eq, B.eq - s0, B.pct, B.w, B.l, [['% vinti', B.wr == null ? '–' : f(B.wr, 0) + '%'], ['Calo max', `<span class=${B.dd < 0 ? 'neg' : 'neu'}>${f(B.dd, 1)}%</span>`], ['Chiusi', B.closed]], judgeLine(b)),
     chartCard(ck),
     positionsCard(p + 'pos', ps, false),
     feedCard(p + 'feed', e === 'paused' ? [...new Map(pausedBooks().flatMap(bb => feedLines(ecoOf(bb))).map(x => [x[0], x])).values()].sort((a, c) => c[0] - a[0]).slice(0, 40) : feedLines(e), 'Attività live', e === 'paused' ? 'In pausa' : esc((D.sum.eco[e] || ['', []])[0])),
@@ -1008,6 +1012,84 @@ function renderEco(e) {
     e === 'prudente' || e === 'aggressivo' || e === 'pump' || e === 'esploratore' || e === 'paused' ? killsCard(p + 'kr') : null].filter(Boolean));
   afterHero(hk);
   chart(ck, [[name, ser, B.eq >= s0 ? '#1fe08a' : '#ff4d64', true]], 1000);
+}
+// ---------- v21: la Gara (Falco contro Volpe), chiave «gara» del desk Major, solo MQTT ----------
+const GCOL = {A: '#ff8a3d', B: '#5aa9ff'};
+const GREGOLE = ['Due giocatori, Falco e Volpe, con €1.000 su carta ciascuno sul desk Major, fuori dal totale.',
+  'Decidono da soli, fino a 5 turni al giorno: scrivono quali monete tenere e quanto, con i loro stop.',
+  'Il desk esegue in pochi secondi e controlla i limiti: al massimo metà del capitale su una moneta e due volte il capitale in tutto.',
+  'Vince la giornata chi fa il rendimento migliore dal mattino a mezzanotte (ora italiana).',
+  'Il vincitore vero del mese lo decide l’arbitro (Cryptus) a parità di rischio, non a fortuna.',
+  'Sotto €500 un giocatore è fuori fino al mese dopo. Chi bara perde la giornata a tavolino.'];
+function garaSide(X, g, lead, ieri) {
+  if (!g) return '';
+  const o = g.oggi, bg = GCOL[X];
+  return `<button type=button class="gside${lead ? ' lead' : ''}${g.fuori ? ' out' : ''}" data-x="${X}" style="--gc:${bg}">
+    <span class=gnm>${ieri ? '<span class=gcrown title="ha vinto ieri">♛</span>' : ''}${esc(g.nome)}</span>
+    <span class="gpc ${shownCls(o, 2)}">${o == null ? '–' : sg(o) + f(o, 2) + '%'}</span>
+    <span class=geq>${E(g.eq)} <small>${g.tot == null ? '' : '· ' + sg(g.tot) + f(g.tot, 1) + '% dalla partenza'}</small></span>
+    ${g.fuori ? '<span class=gout>fuori fino al 1° del mese</span>' : ''}</button>`;
+}
+function garaCard(X, g, open) {
+  if (!g) return null;
+  const pos = g.pos || [], main = pos.slice().sort((a, b) => Math.abs(b[2]) - Math.abs(a[2]))[0];
+  const verso = p => p[1] === 'short' ? 'al ribasso' : 'comprato';
+  const line = main ? `${esc(main[0])} ${verso(main)} ${f(Math.abs(main[2]) * 100, 0)}%${pos.length > 1 ? ` · +${pos.length - 1}` : ''}` : 'nessuna posizione';
+  const head = `<button type=button class=ghead data-x="${X}" aria-expanded="${open}"><span class=ic style="background:${GCOL[X]}22;color:${GCOL[X]}">${svg('Giocatore')}</span>
+    <span class=pl><b>${esc(g.nome)}</b><small>${line}${g.sveglia ? ' · si sveglia alle ' + esc(g.sveglia) : ''}</small></span><span class=gchev>${open ? '▴' : '▾'}</span></button>`;
+  if (!open) return [`g_card${X}`, `<div class="card gcard" style="--gc:${GCOL[X]}">${head}</div>`, {after: el => bindGara(el)}];
+  const toks = pos.length ? pos.map(p => `<div class=gtok>${logo(p[0])}<span><b>${esc(p[0])}</b><small>${verso(p)} ${f(Math.abs(p[2]) * 100, 0)}%${p[4] != null ? ' · stop ' + px(p[4]) : ''}</small></span><span class="pp ${cls(p[3])}">${p[3] == null ? '–' : sg(p[3]) + f(p[3] * 100, 1) + '%'}</span></div>`).join('')
+    : '<div class=empty>Nessuna posizione aperta.</div>';
+  const dots = Array.from({length: g.max_turni || 5}, (_, i) => `<i class="${i < g.turni ? 'on' : ''}"></i>`).join('');
+  const ags = (g.agenti || []).length ? g.agenti.map(a => `<span class="pi ${a[1] === 'ok' ? 'g' : 'r'}">${esc(a[0].replace(/\.py$/, ''))} · ${a[1] === 'ok' ? 'gira' : 'errore'}</span>`).join(' ')
+    : '<span class=mut>nessun agente suo per ora</span>';
+  const mv = g.mossa || [], nt = g.nota || [];
+  return [`g_card${X}`, `<div class="card gcard" style="--gc:${GCOL[X]}">${head}
+    <div class=gbody>${toks}
+    ${mv[1] ? `<div class=gsec><div class=k>Ultima mossa${mv[0] ? ' · ' + esc(dt(mv[0])) : ''}</div><div>${esc(mv[1])}</div></div>` : ''}
+    ${nt[1] ? `<blockquote class=gq>${esc(nt[1])}${nt[0] ? `<small>dal quaderno, ${esc(dt(nt[0]))}</small>` : ''}</blockquote>` : ''}
+    ${(g.limiti || []).length ? `<div class=gsec><div class=k>Il desk ha tagliato</div><div>${esc(g.limiti.join(' · '))}</div></div>` : ''}
+    <div class=gsec><div class=k>Agenti</div><div class=gags>${ags}</div></div>
+    <div class=gsec><div class=k>Turni di oggi</div><div class=gdots>${dots}<span>${g.turni} su ${g.max_turni || 5}</span></div></div>
+    <button type=button class="chip gopen" data-b="${esc(g.book)}">Apri portafoglio</button></div></div>`, {after: el => bindGara(el)}];
+}
+function bindGara(el) {
+  el.querySelectorAll('.ghead').forEach(x => x.onclick = () => { sub.garaOpen = Object.assign({}, sub.garaOpen, {[x.dataset.x]: !(sub.garaOpen || {})[x.dataset.x]}); haptic(); render(); });
+  el.querySelectorAll('.gopen').forEach(x => x.onclick = ev => { ev.stopPropagation(); goBook(x.dataset.b); });
+  el.querySelectorAll('.gside').forEach(x => x.onclick = () => { sub.garaOpen = Object.assign({}, sub.garaOpen, {[x.dataset.x]: true}); haptic(); render();
+    const c = document.querySelector(`[data-k="g_card${x.dataset.x}"]`); if (c) c.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  el.querySelectorAll('.grange button').forEach(x => x.onclick = () => { sub.garaR = x.dataset.r; haptic(); render(); });
+}
+function renderGara() {
+  const G = D.gara;
+  if (!G) { patch([['g_none', '<div class=card><div class=empty>La Gara non ha ancora mandato dati: riprova tra qualche secondo.</div></div>']]); return; }
+  const a = G.g.A, b = G.g.B, oa = a && a.oggi != null ? a.oggi : 0, ob = b && b.oggi != null ? b.oggi : 0, d = oa - ob;
+  const leadX = Math.abs(d) < 0.005 ? null : (d > 0 ? 'A' : 'B');
+  const shift = Math.max(-45, Math.min(45, d * 15));     // Falco a sinistra: se è avanti la tacca va a sinistra
+  const tl = !leadX ? 'Pari, per ora' : `${esc(G.g[leadX].nome)} avanti di ${f(Math.abs(d), 2)} punti`;
+  const stale = Date.now() / 1000 - (G.agg || 0) > 900;
+  const vinti = G.vinti || {};
+  const board = `<div class="card gboard"><div class=gbt>${garaSide('A', a, leadX === 'A', G.ieri === 'A')}<span class=gvs>contro</span>${garaSide('B', b, leadX === 'B', G.ieri === 'B')}</div>
+    <div class=gtug aria-hidden=true><span class=ga></span><span class=gb></span><i style="left:${50 - shift}%"></i></div>
+    <div class=gtl>${tl} <small>oggi</small></div>
+    <div class=gsub>Giorni vinti questo mese: ${esc(a ? a.nome : 'A')} ${vinti.A || 0} · ${esc(b ? b.nome : 'B')} ${vinti.B || 0}<br>A parità di rischio: ${G.rischio ? esc(G.g[G.rischio].nome) : 'lo decide l’arbitro a fine mese'}
+    <span class=gagg>${stale ? '<i class=gst></i>' : ''}aggiornato alle ${esc(hm(G.agg))}</span></div></div>`;
+  const rg = sub.garaR === 'mese' ? 'mese' : 'oggi', ser = (G.serie || {})[rg] || {};
+  const chartHtml = `<div class="card chartcard"><h3>Corsa<span class="grange cnt"><button type=button data-r=oggi class="chip${rg === 'oggi' ? ' on' : ''}">Oggi</button><button type=button data-r=mese class="chip${rg === 'mese' ? ' on' : ''}">Mese</button></span></h3><div class=chartw><canvas id=g_ch></canvas></div></div>`;
+  const fx = (G.feed || []).map(x => {
+    const side = x[1] === 'A' ? 'l' : x[1] === 'B' ? 'r' : 'c', who = x[1] === 'arbitro' ? 'Arbitro' : (G.g[x[1]] || {}).nome || x[1];
+    return `<div class="gmsg ${side}" style="--gc:${GCOL[x[1]] || '#9aa4b2'}"><small>${esc(who)} · ${esc(dt(x[0]))}</small><div>${esc(x[3])}</div></div>`;
+  }).join('') || '<div class=empty>Ancora nessuna mossa.</div>';
+  const open = sub.garaOpen || {};
+  patch([
+    ['g_intro', `<div class=intro><div class=desc>Falco (momento) contro Volpe (derivati e folla): due giocatori che decidono da soli, €1.000 su carta ciascuno, fuori dal totale. È un gioco, non una strategia provata.</div></div>`],
+    ['g_board', board, {after: el => bindGara(el)}],
+    ['g_chart', chartHtml, {after: el => bindGara(el)}],
+    garaCard('A', a, !!open.A), garaCard('B', b, !!open.B),
+    ['g_feed', `<div class=card><h3>Botta e risposta<span class=cnt>ultimi ${Math.min(30, (G.feed || []).length)}</span></h3><div class="scroll5 gchat">${fx}</div></div>`, {after: afterScroll('.gmsg')}],
+    ['g_rules', `<div class=card><button type=button class=ghead data-x=R aria-expanded="${!!open.R}"><span class=pl><b>Come funziona la gara</b></span><span class=gchev>${open.R ? '▴' : '▾'}</span></button>${open.R ? `<ul class=grules>${GREGOLE.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</div>`, {after: el => bindGara(el)}]
+  ].filter(Boolean));
+  chart('g_ch', [[a ? a.nome : 'A', ser.A || [], GCOL.A, false], [b ? b.nome : 'B', ser.B || [], GCOL.B, false, [5, 4]]], 1000);
 }
 function setTab(t) {
   if (t === tab) return; tab = t; STORES[DESK].tab = t; localStorage.setItem(tabKey(), t); haptic();
@@ -1138,11 +1220,12 @@ function renderTabs() {
     const pct = st ? (eq / st - 1) * 100 : null;
     return {k, label: ev[0], pct, open: bs.some(b => open[b]), bits: bs.map(b => bk(b).pct), paused: ecoPaused(k), bs};
   });
-  const activeEcos = ecos.filter(x => !x.paused && x.bs.length);
+  const activeEcos = ecos.filter(x => !x.paused && x.bs.length && !garaEco(x.k));
   const pb = pausedBooks();
   let lead = null, leadPct = -Infinity;
   for (const x of activeEcos) if (!x.bs.some(b => bk(b).exclude_from_totals) && x.pct != null && x.pct > leadPct) { leadPct = x.pct; lead = x.k; }
   const items = [{k: 'overview', label: 'Panoramica', pct: null, open: false, bits: []}, {k: 'diario', label: 'Diario', pct: null, open: false, bits: []}];
+  if (DESK === 'major' && D.gara) items.push({k: 'gara', label: 'Gara', pct: null, open: Object.values(D.gara.g || {}).some(g => (g.pos || []).length), bits: Object.values(D.gara.g || {}).map(g => g.oggi || 0)});
   if (pb.length) {
     const eq = pb.reduce((a, b) => a + bk(b).eq, 0), st = D.sum.s0 * pb.length;
     items.push({k: 'paused', label: 'In pausa', pct: st ? (eq / st - 1) * 100 : null, open: pb.some(b => open[b]), bits: pb.map(b => bk(b).pct), paused: true, gap: false});
@@ -1219,11 +1302,12 @@ function render() {
     if (D.sum.eco[tab]) sub.paused = (D.sum.eco[tab][1] || []).find(b => D.sum.b[b] && !hiddenBook(b)) || sub.paused;
     tab = 'paused'; localStorage.setItem('cx_tab', tab);
   }
-  if (tab !== 'overview' && tab !== 'paused' && tab !== 'retired' && tab !== 'diario' && (!D.sum.eco[tab] || hiddenEco(tab) || !booksOf(tab).length)) tab = 'overview';
+  if (tab === 'gara' && !(DESK === 'major' && D.gara)) tab = 'overview';
+  if (tab !== 'overview' && tab !== 'paused' && tab !== 'retired' && tab !== 'diario' && tab !== 'gara' && (!D.sum.eco[tab] || hiddenEco(tab) || !booksOf(tab).length)) tab = 'overview';
   STORES[DESK].tab = tab;
   renderBoard();
   renderTabs();
-  if (tab === 'overview') renderOverview(); else if (tab === 'retired') renderRetired(); else if (tab === 'diario') renderDiario(); else renderEco(tab);
+  if (tab === 'overview') renderOverview(); else if (tab === 'retired') renderRetired(); else if (tab === 'diario') renderDiario(); else if (tab === 'gara') renderGara(); else renderEco(tab);
   const foot = DESK === 'major'
     ? `Cryptus Major · solo paper trading · ogni portafoglio parte da €1.000 virtuali · commissioni, spread e slippage inclusi<br>gli short sono perpetui simulati (funding incluso) · nessuna chiave, nessun ordine reale`
     : `Solo paper trading · ogni portafoglio parte da €1.000 virtuali · cambio fisso 1 EUR = ${f(FX(), 4)} USD<br>nessun wallet, nessuna chiave, nessun ordine reale`;
