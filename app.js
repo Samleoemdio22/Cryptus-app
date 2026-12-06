@@ -698,10 +698,21 @@ function tesCard(k) {
   const rows = ex.map(([a, v]) => `<div class=tesr><span>${esc(a)}</span><i class=${v >= 0 ? 'pos' : 'neg'} style="width:${Math.round(Math.abs(v) / mx * 100)}%"></i><b class=${v >= 0 ? 'pos' : 'neg'}>${v >= 0 ? 'compra' : 'vende'} ${E(Math.abs(v), 0)}</b></div>`).join('');
   return [k, `<div class="card tescard"><h3>Tesoriere<span class=cnt>i due desk insieme</span></h3><div class=pgl style="margin:0 0 10px"><span class="pi ${vv[1]}">${esc(vv[0])}</span><span>${esc(t.frase || '')}</span></div>${rows || '<div class=empty>Nessuna posizione aperta.</div>'}</div>`];
 }
+function limitLine(j) {
+  // v22 (06/12): limiti della scheda che il Giudice controlla (caduta dal massimo, perdita dalla partenza, trade, data): quanto manca al ritiro
+  const s = j.scadenza, cd = j.caduta || {}; if (!s) return '';
+  const pc = x => (x * 100).toFixed(1).replace('.', ',').replace('-', '−'), p = [];
+  if (s.caduta_max && cd.dal_massimo != null) p.push(`dal massimo ${pc(cd.dal_massimo)}% (si ritira a −${Math.round(s.caduta_max * 100)}%)`);
+  if (s.perdita_max && cd.dalla_partenza != null) p.push(`dalla partenza ${pc(cd.dalla_partenza)}% (si ritira a −${Math.round(s.perdita_max * 100)}%)`);
+  if (s.trade) p.push(`${j.n || 0} trade su ${s.trade}`);
+  if (s.data) p.push('scade il ' + s.data.split('-').reverse().join('/'));
+  if (!p.length) return '';
+  return `<span class="lim${s.da_ritirare ? ' neg' : ''}">Limiti della scheda: ${esc(p.join(' · '))}</span>`;
+}
 function judgeLine(b) {
   const j = pgBook(b); if (!j) return '';
   const [t, c] = LV[j.livello] || [j.livello, 'n'];
-  return `<div class=judge><span class="pi ${c}">Giudice · ${esc(t)}</span><span>${esc((j.frase || '').replace(/^(Meme|Major) · [^:]+: /, ''))}</span></div>`;
+  return `<div class=judge><span class="pi ${c}">Giudice · ${esc(t)}</span><span>${esc((j.frase || '').replace(/^(Meme|Major) · [^:]+: /, ''))}${limitLine(j)}</span></div>`;
 }
 function agentsCard(k, list, title) {
   const ag = D.ag2 || {}, old = D.ag || {};
