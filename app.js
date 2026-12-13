@@ -826,7 +826,7 @@ function majorCard(k) {
       <div class=mxb><div class=k>Pagella</div><div class="v ${beat ? 'pos' : 'neu'}">${beat}/${mains.length}</div><small>battono BTC fermo (${x.bh == null ? '–' : sg(x.bh) + f(x.bh, 2) + '%'})</small></div>
     </div>
     <div class=mxs><div class=k>Calendario notizie <small>(niente ingressi da 30 minuti prima a un’ora dopo)</small></div>${cal}</div>
-    ${fondo ? `<div class=mxs><div class=k>Fondo <small>virtuale, nessun ordine: mette insieme le prove a rischio uguale · €${f(al.value, 2)} (${sg(al.pct)}${f(al.pct, 2)}%) da ${al.giorni} giorni</small></div><div class=mxws>${alloc}</div></div>`
+    ${fondo ? `<div class=mxs><div class=k>Fondo <small>virtuale, nessun ordine: mette insieme le prove a rischio uguale · €${f(al.value, 2)} (${sg(al.pct)}${f(al.pct, 2)}%) da ${al.giorni} giorni${al.separati != null ? ` · con gli stessi soldi divisi in salvadanai separati sarebbe €${f(al.separati, 2)}` : ''}</small></div><div class=mxws>${alloc}</div></div>`
       : `<div class=mxs><div class=k>Allocatore <small>per ora solo propone, non sposta i soldi</small></div><div class=mxws>${alloc}</div></div>`}
     <div class=mxs><div class=k>Consiglio <small>ultima votazione</small></div>${vote}</div></div>`];
 }
