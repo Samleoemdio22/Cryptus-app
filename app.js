@@ -814,7 +814,8 @@ function majorCard(k) {
   const fondo = al && al.mode === 'fondo', fmax = fondo ? Math.max(...Object.values(al.w || {}), 0.01) : 0.3;
   const alloc = fondo ? Object.entries(al.w || {}).sort((a, b) => b[1] - a[1]).map(([b, w]) => `<span class=mxw><i style="width:${Math.round(w * 10000 / fmax) / 100}%"></i>${esc(shortBook(b))} ${f(w * 100, 0)}%</span>`).join('')
     : al && al.w ? Object.entries(al.w).filter(([b]) => !famGone(b)).sort((a, b) => b[1] - a[1]).map(([b, w]) => `<span class=mxw><i style="width:${Math.round(w * 100 / 0.3 * 100) / 100}%"></i>${esc(lbl[b] || b)} ${f(w * 100, 0)}%</span>`).join('') : '<div class=empty>In calcolo.</div>';
-  const mains = mainBooks(), beat = mains.filter(b => bk(b).vsBtc != null && bk(b).vsBtc > 0).length;
+  // v23.1 (13/12): «meglio del mercato» solo dal Giudice a pari esposizione (PLAYBOOK §F), non contro BTC fermo; i neutri (contro la cassa) non contano
+  const mains = mainBooks(), pm = mains.map(b => (pgBook(b) || {}).mercato).filter(m => m && m.esito && !m.neutro), beat = pm.filter(m => m.esito === 'meglio').length;
   const v = (x.votes || []).find(v => !(bk(v[1]) && bk(v[1]).retired));
   const vote = v ? `<div class=mxr><span>${esc(dt(v[0]))} · ${esc(shortBook(v[1]))} ${esc((v[2] || '').replace('USDT', ''))} ${esc(v[3])}</span><b class=${v[4] ? 'pos' : 'neg'}>${v[4] ? 'approvato' : 'bocciato'}</b></div>` : '<div class=empty>Nessuna votazione ancora: si vota sui trade grossi e su ogni ingresso di Trend, Rotazione, Contrarian e Trend Astra.</div>';
   const fr = d.btc_funding == null ? '–' : f(d.btc_funding * 100, 4) + '%';
@@ -823,7 +824,7 @@ function majorCard(k) {
       <div class=mxb><div class=k>Meteo</div><div class="v ${r[1]}">${esc(r[0])}</div><small>BTC 24h ${sg(m.ch24)}${f(m.ch24, 1)}% · vol. ${m.vol_pctile ?? '–'}° pct</small></div>
       <div class=mxb><div class=k>Paura &amp; Avidità</div><div class=v>${m.fg ?? '–'}</div><small>${esc(m.fg_lbl || '')} · dominance BTC ${m.dom != null ? f(m.dom, 1) + '%' : '–'}</small></div>
       <div class=mxb><div class=k>Derivati</div><div class=v>${fr}</div><small>funding BTC · liquidazioni 1h ${usdK(d.liq_long_1h)} long / ${usdK(d.liq_short_1h)} short</small></div>
-      <div class=mxb><div class=k>Pagella</div><div class="v ${beat ? 'pos' : 'neu'}">${beat}/${mains.length}</div><small>battono BTC fermo (${x.bh == null ? '–' : sg(x.bh) + f(x.bh, 2) + '%'})</small></div>
+      <div class=mxb><div class=k>Pagella</div><div class="v ${beat ? 'pos' : 'neu'}">${beat}/${pm.length}</div><small>meglio del mercato a pari esposizione (BTC fermo ${x.bh == null ? '–' : sg(x.bh) + f(x.bh, 2) + '%'})</small></div>
     </div>
     <div class=mxs><div class=k>Calendario notizie <small>(niente ingressi da 30 minuti prima a un’ora dopo)</small></div>${cal}</div>
     ${fondo ? `<div class=mxs><div class=k>Fondo <small>virtuale, nessun ordine: mette insieme le prove a rischio uguale · €${f(al.value, 2)} (${sg(al.pct)}${f(al.pct, 2)}%) da ${al.giorni} giorni${al.separati != null ? ` · con gli stessi soldi divisi in salvadanai separati sarebbe €${f(al.separati, 2)}` : ''}</small></div><div class=mxws>${alloc}</div></div>`
