@@ -761,13 +761,22 @@ function feedCard(k, lines, title, note) {
   }}];
 }
 const lastPos = {};
+// v24: books that close by rule, not by a stop (16/12, Lozzios: «a quanto abbiamo comprato e a quanto è lo stop»)
+const LUN = 'nessuno stop: si rivede ogni lunedì', COP = 'nessuno stop: coppia coperta, chiude quando il funding gira';
+const NOSTOP = {M7_dca: 'nessuno stop: accumula e tiene', M10_funding: 'nessuno stop: coppia coperta (una gamba sale, l’altra scende)', M14_banco: 'nessuno stop: deposito',
+  M16_mgc: LUN, M19_t2v: LUN, M21_semo: LUN, M22_mo6: LUN, M23_cbp: 'nessuno stop: si decide ogni lunedì', M20_iper: COP, M24_xinc: COP, M25_prest: 'nessuno stop: prestito'};
+function stopTxt(p) {
+  if (p.stop == null) { const n = NOSTOP[String(p.book).replace(/^L_/, '')]; return n ? ' · ' + n : ''; }
+  const e = p.fill ?? p.ref, lock = e != null && (p.side === 'short' ? p.stop < e : p.stop > e);
+  return ' · stop ' + px(p.stop) + (lock ? ' (guadagno già protetto)' : '');
+}
 function positionsCard(k, ps, showBook) {
   const rows = ps.map(p => {
     const r = p.cur ? (p.side === 'short' ? (1 - p.cur / p.fill) : (p.cur / p.fill - 1)) * 100 : null, val = p.value != null ? p.value : (r == null ? null : p.cost * (1 + r / 100));
     const id = p.book + '|' + p.sym, pr = lastPos[id]; lastPos[id] = r;
     const fl = pr != null && r != null && Math.abs(r - pr) >= 0.05 ? (r > pr ? ' up' : ' dn') : '';
     return `<div class="prow${fl}">${logo(p.sym)}<div class=pl><div class=pt><b>${esc((p.sym || '').replace(BIDI, ''))}</b><small>${p.side === 'short' ? '<span class="pi o">short</span> ' : ''}${showBook ? esc(bk(p.book) && bk(p.book).lab ? labName(p.book) : (BOOK_NAME[p.book] || p.book).split(' · ')[0]) + ' · ' : ''}${p.lots > 1 ? p.lots + ' rate · ' : ''}${rt(p.ets)}</small></div>
-      <div class=pm>${px(p.ref)} → ${px(p.cur)}${p.stop != null ? ' · stop ' + px(p.stop) : ''}${p.tp != null ? ' · obiettivo ' + px(p.tp) : ''}</div></div>
+      <div class=pm>${p.side === 'short' ? 'venduto a ' : 'comprato a '}${px(p.fill ?? p.ref)} · ora ${px(p.cur)}${stopTxt(p)}${p.tp != null ? ' · obiettivo ' + px(p.tp) : ''}</div></div>
       <div class=pr><span class="pp ${cls(r)}">${r == null ? '–' : sg(r) + f(r, 1) + '%'}</span><small>${E(p.cost)}${val == null ? '' : ' → ' + E(val)}</small></div></div>`; }).join('');
   return [k, `<div class=card><h3>Posizioni aperte<span class=cnt>${ps.length ? ps.length + (ps.length === 1 ? ' aperta' : ' aperte') + (DESK === 'major' ? ' · prezzi live' : ' · prezzi ogni 2 s') : ''}</span></h3>${ps.length ? rows : '<div class=empty>Nessuna posizione aperta in questo momento.</div>'}</div>`];
 }
