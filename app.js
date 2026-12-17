@@ -160,7 +160,7 @@ const BOOK_DESC={
  M4_range:'Lavora solo quando il mercato va a zig-zag: compra in basso, vende in alto, e si ferma appena parte un trend.',
  M5_rot:'Tiene le quattro monete più forti rispetto a Bitcoin e le aggiorna spesso. Se il mercato crolla, resta in cassa.',
  M6_contra:'Entra contro la folla quando ha esagerato. Resta al massimo un giorno.',
- M7_dca:'Ogni giorno compra un po’ di Bitcoin e Ethereum: di più quando c’è paura, di meno quando tutti sono euforici. Non vende mai.',
+ M7_dca:'Dal 15/11 ha comprato ogni giorno un po’ di Bitcoin e Ethereum: di più quando c’è paura, di meno quando tutti sono euforici. Il 18/12 finisce la cassa: da lì tiene quello che ha comprato, non vende mai e resta come riferimento.',
  M8_astra:'Entra una volta al giorno, al rialzo o al ribasso, quando la media a 20 giorni incrocia quella a 50 sulle 20 monete più scambiate. Al massimo due posizioni nella stessa direzione, e una sola tra Bitcoin, Ethereum e Solana perché si muovono insieme.',
  L_M2_day:'Come il Day trading, ma entra solo dopo che il prezzo si è stretto tanto, come se si stesse caricando. Solo prova.',
  L_M3_trend:'Come il Trend, ma lo stop che segue il prezzo è più largo, così lascia correre di più. Solo prova.',
