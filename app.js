@@ -763,8 +763,10 @@ function feedCard(k, lines, title, note) {
 const lastPos = {};
 // v24: books that close by rule, not by a stop (16/12, Lozzios: «a quanto abbiamo comprato e a quanto è lo stop»)
 const LUN = 'nessuno stop: si rivede ogni lunedì', COP = 'nessuno stop: coppia coperta, chiude quando il funding gira';
+// v24.1 (17/12): stop che sale dietro al prezzo provato sullo storico 2021-26 su queste tre: peggiora in tutti e due i periodi
+const LUNP = LUN + ' (uno stop che sale, provato sullo storico, peggiorava i risultati)';
 const NOSTOP = {M7_dca: 'nessuno stop: accumula e tiene', M10_funding: 'nessuno stop: coppia coperta (una gamba sale, l’altra scende)', M14_banco: 'nessuno stop: deposito',
-  M16_mgc: LUN, M19_t2v: LUN, M21_semo: LUN, M22_mo6: LUN, M23_cbp: 'nessuno stop: si decide ogni lunedì', M20_iper: COP, M24_xinc: COP, M25_prest: 'nessuno stop: prestito'};
+  M16_mgc: LUNP, M19_t2v: LUNP, M21_semo: LUN, M22_mo6: LUNP, M23_cbp: 'nessuno stop: si decide ogni lunedì', M20_iper: COP, M24_xinc: COP, M25_prest: 'nessuno stop: prestito'};
 function stopTxt(p) {
   if (p.stop == null) { const n = NOSTOP[String(p.book).replace(/^L_/, '')]; return n ? ' · ' + n : ''; }
   const e = p.fill ?? p.ref, lock = e != null && (p.side === 'short' ? p.stop < e : p.stop > e);
