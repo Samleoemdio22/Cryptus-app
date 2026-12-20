@@ -948,13 +948,16 @@ function officinaCard() {   // v13: registro dell'Officina (idee provate sui dat
 }
 function codaCard() {   // v18: coda dello statistico (idee da provare e loro stato), chiave «coda» del desk Meme
   const cd = STORES.meme.D.coda; if (!cd || !(cd.r || []).length) return [];
-  const pill = s => /^scartat/i.test(s) ? ['scartata', 'r'] : /^accettat/i.test(s) ? ['accettata', 'g'] : /^(fatt|accesa)/i.test(s) ? [/^accesa/i.test(s) ? 'accesa' : 'fatta', 'g'] : ['in coda', 'p'];
-  const aperte = cd.r.filter(r => pill(r[4] || '')[0] === 'in coda').length;
-  const rows = cd.r.map(([n, desk, nome, perche, stato]) => { const [el, ec] = pill(stato || '');
+  // v24.4: «CHIUSA …», «misurata … NO», «non accese» finivano tra le idee «in coda» (21 da provare, vere 3)
+  const pill = s => /^scartat/i.test(s) ? ['scartata', 'r'] : /^accettat/i.test(s) ? ['accettata', 'g'] : /^(fatt|accesa)/i.test(s) ? [/^accesa/i.test(s) ? 'accesa' : 'fatta', 'g']
+    : /^(chius|misurat|non accese|non valutabile)/i.test(s) ? ['chiusa', 'r'] : /^(in attesa|ferma|esaminata|solo misura)/i.test(s) ? ['in attesa', 'a'] : ['in coda', 'p'];
+  const ORD = {'in coda': 0, 'in attesa': 1};
+  const aperte = cd.r.filter(r => pill(r[4] || '')[0] === 'in coda').length, attesa = cd.r.filter(r => pill(r[4] || '')[0] === 'in attesa').length;
+  const rows = cd.r.slice().sort((a, b) => (ORD[pill(a[4] || '')[0]] ?? 2) - (ORD[pill(b[4] || '')[0]] ?? 2)).map(([n, desk, nome, perche, stato]) => { const [el, ec] = pill(stato || '');
     return `<div class="retrow offrow"><div class=en><b>${esc(nome)}</b><small>${desk === 'major' ? 'Major' : 'Meme'} · idea ${esc(n)}</small><small class=offnote>Perché: ${esc(perche)}</small><small class=offnote>Stato: ${esc(stato)}</small></div>`
       + `<div class=ev><span class="pi ${ec}">${el}</span></div></div>`; }).join('');
-  return [['coda_ideas', `<div class="card retgroup"><h3>Idee in coda<span class=cnt>${aperte} da provare</span></h3>`
-    + `<div class=offintro>Le idee nuove che Cryptus sta studiando, con il motivo economico scritto prima di guardare i numeri. A ogni giro ne esamina almeno una: se passa la prova sullo storico si accende su carta, se no resta qui come scartata.</div>${rows}</div>`]];
+  return [['coda_ideas', `<div class="card retgroup"><h3>Idee in coda<span class=cnt>${aperte} da provare · ${attesa} in attesa di dati</span></h3>`
+    + `<div class=offintro>Le idee nuove che Cryptus sta studiando, con il motivo economico scritto prima di guardare i numeri. Sul Meme ne esamina almeno una al giorno sui dati nuovi: se passa la prova si accende su carta, se no viene chiusa e resta qui. «In attesa» vuol dire che i dati per giudicarla non bastano ancora.</div>${rows}</div>`]];
 }
 function renderDiario() {
   const dia = ((STORES.meme.D.dia || {}).m || []).slice().sort((a, b) => b[0] - a[0]);
