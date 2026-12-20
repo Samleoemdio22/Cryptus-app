@@ -709,6 +709,15 @@ function limitLine(j) {
   if (!p.length) return '';
   return `<span class="lim${s.da_ritirare ? ' neg' : ''}">Limiti della scheda: ${esc(p.join(' · '))}</span>`;
 }
+// v24.5 (20/12): «Risultato da inizio» hides recent weeks (Momento 6+6: +0,9% from the start, −7,5% in the last six days).
+// Same honest number for every book, read from its own equity series (Major: last 7 days; Meme: whole history, downsampled).
+function weekLine(ser) {
+  if (!ser || ser.length < 2) return '';
+  const z = ser[ser.length - 1], i = ser.findIndex(p => p[0] >= z[0] - 7 * 86400), a = ser[Math.max(0, i)];
+  const days = (z[0] - a[0]) / 86400; if (i < 0 || !(a[1] > 0) || days < 1) return '';
+  const p = (z[1] / a[1] - 1) * 100, lbl = days >= 6.5 ? 'Ultimi 7 giorni' : `Ultimi ${Math.round(days)} giorni`;
+  return `<div class=judge><span class="pi n">${lbl}</span><span><span class=${cls(p)}>${sg(p)}${f(p, 1)}%</span> · da ${E(a[1], 0)} a ${E(z[1], 0)}</span></div>`;
+}
 function judgeLine(b) {
   const j = pgBook(b); if (!j) return '';
   const [t, c] = LV[j.livello] || [j.livello, 'n'];
@@ -1026,7 +1035,7 @@ function renderEco(e) {
   patch([
     [p + 'desc', `<div class=intro>${banner}${dupNote}<div class=desc>${esc(desc)}</div>${bs.length > 1 ? '<div class=chips></div>' : ''}</div>`,
       {after: el => syncChips(el, e, bs, b), feed: el => syncChips(el, e, bs, b)}],
-    heroCard(hk, (B.gara ? 'Gara · ' : 'In prova · ') + esc(name), B.eq, B.eq - s0, B.pct, B.w, B.l, [['% vinti', B.wr == null ? '–' : f(B.wr, 0) + '%'], ['Calo max', `<span class=${B.dd < 0 ? 'neg' : 'neu'}>${f(B.dd, 1)}%</span>`], ['Chiusi', B.closed]], judgeLine(b)),
+    heroCard(hk, (B.gara ? 'Gara · ' : 'In prova · ') + esc(name), B.eq, B.eq - s0, B.pct, B.w, B.l, [['% vinti', B.wr == null ? '–' : f(B.wr, 0) + '%'], ['Calo max', `<span class=${B.dd < 0 ? 'neg' : 'neu'}>${f(B.dd, 1)}%</span>`], ['Chiusi', B.closed]], weekLine(ser) + judgeLine(b)),
     chartCard(ck),
     positionsCard(p + 'pos', ps, false),
     feedCard(p + 'feed', e === 'paused' ? [...new Map(pausedBooks().flatMap(bb => feedLines(ecoOf(bb))).map(x => [x[0], x])).values()].sort((a, c) => c[0] - a[0]).slice(0, 40) : feedLines(e), 'Attività live', e === 'paused' ? 'In pausa' : esc((D.sum.eco[e] || ['', []])[0])),
