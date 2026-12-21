@@ -716,7 +716,14 @@ function weekLine(ser) {
   const z = ser[ser.length - 1], i = ser.findIndex(p => p[0] >= z[0] - 7 * 86400), a = ser[Math.max(0, i)];
   const days = (z[0] - a[0]) / 86400; if (i < 0 || !(a[1] > 0) || days < 1) return '';
   const p = (z[1] / a[1] - 1) * 100, lbl = days >= 6.5 ? 'Ultimi 7 giorni' : `Ultimi ${Math.round(days)} giorni`;
-  return `<div class=judge><span class="pi n">${lbl}</span><span><span class=${cls(p)}>${sg(p)}${f(p, 1)}%</span> · da ${E(a[1], 0)} a ${E(z[1], 0)}</span></div>`;
+  // v24.6 (21/12): also the last day, from the same series (only if a point lies 18-30 h back; Meme history is coarse → no line).
+  const j = ser.findIndex(q => q[0] >= z[0] - 24 * 3600), b = j > 0 ? ser[j] : null, hrs = b ? (z[0] - b[0]) / 3600 : 0;
+  let day = '';
+  if (b && b[1] > 0 && hrs >= 18 && hrs <= 30) {
+    const q = (z[1] / b[1] - 1) * 100;
+    day = ` · ${hrs >= 22 ? 'ultime 24 ore' : `ultime ${Math.round(hrs)} ore`} <span class=${cls(q)}>${sg(q)}${f(q, 1)}%</span> (${sg(z[1] - b[1])}${E(z[1] - b[1], 2)})`;
+  }
+  return `<div class=judge><span class="pi n">${lbl}</span><span><span class=${cls(p)}>${sg(p)}${f(p, 1)}%</span> · da ${E(a[1], 0)} a ${E(z[1], 0)}${day}</span></div>`;
 }
 function judgeLine(b) {
   const j = pgBook(b); if (!j) return '';
