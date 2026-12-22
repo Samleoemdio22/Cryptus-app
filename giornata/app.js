@@ -54,7 +54,7 @@ function perche(r) { const p = [], a = (x, s, v) => { if (Math.abs(x) >= .5) p.p
 const lista = v => v.length ? v.slice(0, -1).join(', ') + (v.length > 1 ? ' e ' : '') + v.at(-1) : 'nessuna';
 
 /* una prova non dimostrata: cosa sta facendo adesso */
-const fa = p => p.esito === 'morta' ? 'finita' : p.aperte.length ? `${p.aperte.length} ${p.aperte.length === 1 ? 'posizione aperta' : 'posizioni aperte'}` : p.id === 'P_grandi' ? 'aspetta lunedì' : 'aspetta il segnale';
+const fa = p => p.esito === 'morta' ? 'finita' : p.aperte.length ? `${p.aperte.length} ${p.aperte.length === 1 ? 'posizione aperta' : 'posizioni aperte'}` : p.id === 'P_grandi' || p.id === 'P_btc' ? 'aspetta lunedì' : 'aspetta il segnale';
 const provaDi = (b, x) => (b.prove || []).find(p => p.id === x.id), vp = (b, x) => { const p = provaDi(b, x), d = x.valore - x.partenza; return voce(x.nome, p ? fa(p) : eur(x.valore), mini(x.curva), cent(d, 1), cls(d)); };
 
 /* ---------------- le cinque schermate ---------------- */
