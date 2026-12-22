@@ -9,3 +9,4 @@ total and per-portfolio equity, charts, agents, activity feed, open positions an
   (`#t=…&k=…`), which browsers never send to any server; nothing secret is stored in this repository.
 * Opens inside Telegram (via the bot's "Apri app" button) or in any modern mobile browser with the full link.
 * Read-only: the app cannot place trades or change anything on the desk.
+* `giornata/` is the new app (La Giornata): the single paper account, its trend lines, the Lab, the hunt and the squad. Same relay, same key, read-only.
