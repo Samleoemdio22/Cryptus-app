@@ -1,0 +1,29 @@
+/* Cryptus, La Giornata. Famiglia dell'Equity Desk, azzurro ghiaccio al posto dell'ambra. */
+:root{--bg:#0b0b0d;--card:#151518;--up:#26272c;--ink:#f4f5f6;--soft:#d0d3d7;--sub:#a4a8ae;--ice:#8fd0ff;--linea:#3d95dd;--btc:#d08a30;--pos:#5fd39b;--neg:#ff8a75;--track:#2b2d33;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Figtree,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:clip}::selection{background:var(--ice);color:#04121d}h1,h2,p,dl,dd{margin:0}b{font-weight:600}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{opacity:.7}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px;border-radius:10px}main:focus,dialog:focus-visible{outline:0}
+#app{max-width:520px;margin:0 auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{height:52px;padding:0 20px;display:flex;align-items:center;gap:10px}header h1{font-size:15px;font-weight:600}#stato{margin-left:auto;font-size:13px;color:var(--sub)}#stato.fermo{color:var(--neg)}
+main{padding:0 16px;display:flex;flex-direction:column;gap:14px}
+nav{position:fixed;inset:auto 0 0;max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(10px + env(safe-area-inset-bottom));background:#111114;z-index:2}
+nav button{min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;color:var(--sub)}nav [aria-current]{color:var(--ice);font-weight:600}
+.eroe{padding:6px 4px 2px}.eroe .q{font-size:15px;color:var(--sub)}.big{font-size:48px;line-height:1.1;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.eroe p{color:var(--soft);margin-top:6px}
+.eroe h2{font-size:27px;line-height:1.17;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.card{background:var(--card);border-radius:24px;padding:18px;display:grid;gap:14px}.card h2{font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.01em}
+.sub{font-size:13px;line-height:18px;color:var(--sub)}.pos{color:var(--pos)}.neg{color:var(--neg)}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:3px}.card .seg,#foglio .seg{background:#0f0f12}.seg button{flex:1 0 auto;min-height:44px;padding:0 10px;border-radius:11px;color:var(--sub);font-weight:500;font-size:15px;text-align:center;white-space:nowrap}.seg [aria-pressed=true]{background:var(--up);color:var(--ink)}
+.riga{display:flex;gap:12px;align-items:baseline;justify-content:space-between}.riga>:last-child{text-align:right;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.voce{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:4px 14px;align-items:center;min-height:52px;width:100%}.voce>:last-child{min-width:62px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.voce small{display:block;font-size:13px;line-height:17px;color:var(--sub)}.voce svg{display:block}
+.pista{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.pista i{display:block;height:100%;background:var(--linea);border-radius:4px}
+.graf{display:grid;gap:10px}.graf .tela{position:relative;touch-action:pan-y}.graf svg{display:block;width:100%;overflow:visible}.graf text{font-size:13px;fill:var(--sub);font-variant-numeric:tabular-nums}
+.chiavi{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;line-height:18px;color:var(--soft)}.chiavi span,.nuvola span{display:flex;align-items:center;gap:7px}.chiavi i,.nuvola i{width:16px;border-top:2px solid;flex:none}.chiavi i.t,.nuvola i.t{border-top-style:dashed}
+.nuvola{position:absolute;top:0;pointer-events:none;background:var(--up);border-radius:12px;padding:8px 11px;font-size:13px;line-height:19px;white-space:nowrap;color:var(--soft);z-index:1}.nuvola b{color:var(--ink);font-variant-numeric:tabular-nums}.nuvola[hidden]{display:none}
+details summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:var(--ice);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--sub);text-align:right;padding:5px 0}td{padding:5px 0;text-align:right}th:first-child,td:first-child{text-align:left}
+.msg{display:grid;grid-template-columns:38px 1fr;gap:0 12px}.fac{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#101114}.msg p{color:var(--soft)}
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:88dvh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:rgba(0,0,0,.6)}#fc{padding:20px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:16px}
+.cima{display:flex;justify-content:space-between;gap:12px;align-items:start}.cima h2{font-size:21px;line-height:28px;font-weight:600}.az{background:var(--up);font-weight:500;min-height:44px;border-radius:14px;padding:0 16px;flex:none}
+.torna{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:10px;font-size:15px;color:var(--sub);text-underline-offset:3px}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:su .22s ease-out}@keyframes su{from{transform:translateY(24px);opacity:0}}}
+@media(max-width:350px){nav button{font-size:13px}.big{font-size:42px}.voce{grid-template-columns:minmax(0,1fr) 64px auto;gap:4px 10px}}
