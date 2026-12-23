@@ -23,7 +23,7 @@ window.traduci = (n, L) => {
       cosa: 'Compra le monete di cui si parla poco e scommette contro quelle sulla bocca di tutti.',
       come: ['Le meno scambiate, e insieme scommette contro le più scambiate: decine di posizioni piccole, da circa 10 €.', 'Ogni notte alle 2 rifà i conti e cambia solo quelle che non sono più fra le estreme.', 'Quello che tutti comprano di solito è già caro. Non è dimostrato.'],
       stato: 'In contanti: rifà i conti ogni notte alle 2.', attesa: 'Rifà i conti ogni notte alle 2.', perche: v => v > 0 ? 'È tra le meno scambiate.' : 'È tra le più scambiate: qui si guadagna se scende.',
-      verdetto: { quando: 'dopo 180 giorni', regola: 'Il 16 marzo 2027 si ferma prima, se sta andando nettamente male. A 180 giorni finisce se in tutto ha perso.' }, gemello: { cosa: 'Le stesse posizioni, ma con le monete tirate a sorte.', g: null } },
+      verdetto: { quando: 'dopo 180 giorni', regola: 'Intorno al 17 marzo 2027 si ferma prima, se sta andando nettamente male. A 180 giorni finisce se in tutto ha perso.' }, gemello: { cosa: 'Le stesse posizioni, ma con le monete tirate a sorte.', g: null } },
     { id: 'btc', nome: 'Tendenza su Bitcoin', breve: 'Tendenza Bitcoin', gruppo: 'conto', unita: 'settimane', uno: 'settimana',
       cosa: 'Sta dentro Bitcoin quando vale più di quattro settimane prima, altrimenti resta in contanti.',
       come: ['Bitcoin, il lunedì, se vale più di 28 giorni prima.', 'Il lunedì in cui vale meno di 28 giorni prima.', 'Le salite lunghe di Bitcoin durano mesi. Non è dimostrato che si riesca a prenderle.'],
