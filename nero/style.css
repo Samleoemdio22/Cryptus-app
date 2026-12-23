@@ -1,0 +1,458 @@
+/* Simboli ufficiali: Simple Icons 16.41.0 (simpleicons.org), licenza CC0-1.0. Scritto da controlli/simboli.mjs: non ritoccare a mano.
+   Chi non è in elenco, o se il carattere non arriva, mostra la sigla: mai un'immagine rotta. */
+@font-face{font-family:"Simboli";src:url(https://cdn.jsdelivr.net/npm/simple-icons-font@16.41.0/font/SimpleIcons.woff2) format("woff2");font-display:block}
+.sim{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--sim,32px);height:var(--sim,32px);overflow:hidden}
+.sim b{font-size:calc(var(--sim,32px)*.36);line-height:1;letter-spacing:-.01em}
+.sim i{display:none;font:normal calc(var(--sim,32px)*.6)/1 "Simboli"}
+.simboli .sim.ha b{display:none}.simboli .sim.ha i{display:block}
+.sim[data-s="NVDA"] i::before{content:"\f210";color:#76b900}
+.sim[data-s="INTC"] i::before{content:"\efab";color:#0071c5}
+.sim[data-s="AMD"] i::before{content:"\ea76";color:#ed1c24}
+.sim[data-s="META"] i::before{content:"\f139";color:#0467df}
+.sim[data-s="MA"] i::before{content:"\f10c";color:#eb001b}
+.sim[data-s="V"] i::before{content:"\f6b3";color:#1a1f71}
+.sim[data-s="PLTR"] i::before{content:"\f294";color:#101113}
+.sim[data-s="ACN"] i::before{content:"\ea1e";color:#a100ff}
+.sim[data-s="AVGO"] i::before{content:"\eb9f";color:#e31837}
+.sim[data-s="PANW"] i::before{content:"\f295";color:#f04e23}
+.sim[data-s="KO"] i::before{content:"\ec38";color:#d00013}
+.sim[data-s="NKE"] i::before{content:"\f1e5";color:#111}
+.sim[data-s="MRK"] i::before{content:"\f135";color:#007a73}
+.sim[data-s="QCOM"] i::before{content:"\f389";color:#3253dc}
+.sim[data-s="AAPL"] i::before{content:"\eac6";color:#000}
+.sim[data-s="TSLA"] i::before{content:"\f5b3";color:#c00}
+.sim[data-s="CSCO"] i::before{content:"\ec0f";color:#1ba0d7}
+.sim[data-s="NFLX"] i::before{content:"\f1c3";color:#e50914}
+.sim[data-s="ABBV"] i::before{content:"\ea19";color:#071d49}
+.sim[data-s="GE"] i::before{content:"\ee4f";color:#0870d8}
+.sim[data-s="DELL"] i::before{content:"\ece9";color:#007db8}
+.sim[data-s="GOOGL"] i::before{content:"\ee91";color:#4285f4}
+.sim[data-s="BTC"] i::before{content:"\eb5e";color:#f7931a}
+.sim[data-s="ETH"] i::before{content:"\ed96";color:#3c3c3d}
+.sim[data-s="SOL"] i::before{content:"\f4dc";color:#9945ff}
+.sim[data-s="DOGE"] i::before{content:"\ed24";color:#c2a633}
+.sim[data-s="XRP"] i::before{content:"\f747";color:#25a768}
+.sim[data-s="ADA"] i::before{content:"\ebd3";color:#0133ad}
+.sim[data-s="LTC"] i::before{content:"\f0b5";color:#a6a9aa}
+.sim[data-s="DOT"] i::before{content:"\f317";color:#e6007a}
+.sim[data-s="LINK"] i::before{content:"\ebeb";color:#375bd2}
+.sim[data-s="BNB"] i::before{content:"\eb57";color:#f0b90b}
+.sim[data-s="TON"] i::before{content:"\f5fc";color:#0098ea}
+.sim[data-s="SUI"] i::before{content:"\f559";color:#4da2ff}
+.sim[data-s="NEAR"] i::before{content:"\f1b5";color:#000}
+.sim[data-s="POL"] i::before{content:"\f319";color:#7b3fe4}
+.sim[data-s="XLM"] i::before{content:"\f53b";color:#fdda24}
+.sim[data-s="BCH"] i::before{content:"\eb5f";color:#0ac18e}
+.sim[data-s="DASH"] i::before{content:"\ecc5";color:#008de4}
+.sim[data-s="ZEC"] i::before{content:"\f76f";color:#f3b724}
+.sim[data-s="ALGO"] i::before{content:"\ea66";color:#000}
+.sim[data-s="IOTA"] i::before{content:"\efbc";color:#131f37}
+.sim[data-s="OP"] i::before{content:"\f26d";color:#ff0420}
+.sim[data-s="HBAR"] i::before{content:"\ef1e";color:#222}
+.sim[data-s="ICP"] i::before{content:"\efb3";color:#3b00b9}
+.sim[data-s="MANA"] i::before{content:"\ecdf";color:#ff2d55}
+.sim[data-s="BAT"] i::before{content:"\eb38";color:#80247b}
+/* Prototipi di design-app: la struttura comune delle schermate (misure, griglie, tocchi, movimento).
+   Ogni schermata ha due piani: il «palco» in alto, con la cosa che conta e il suo grafico, e il «telo» che gli sale sopra con le liste.
+   Colori, caratteri e forme stanno nel file di ogni proposta, che riempie le variabili:
+   --bg --palco --telo --card --up --line (piani e toni) · --ink --soft --faint (testi) · --acc --su --giu --rif (dati)
+   --g (margine di pagina) · --big (numero grande) · --r --r-s --r-sim --r-telo (angoli) · --lembo (di quanto il telo sale sul palco). */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+:root{--g:16px;--big:38px;--lembo:0px;--r-telo:0px;--molla:cubic-bezier(.16,1,.3,1)}
+/* un controllo raggiunto con la tastiera non finisce sotto le fasce in alto o la barra in basso */
+html{scroll-padding:64px 0 84px;scrollbar-width:none}   /* come su un telefono: si scorre, ma la barra non occupa spazio */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media(min-width:600px){#app{max-width:460px;margin:0 auto}}
+
+/* ---- l'app ---- */
+#app{display:flex;flex-direction:column;min-height:100dvh;overflow-x:clip;background:var(--telo,var(--bg));color:var(--ink);font:400 16px/1.4 var(--font);font-synthesis:none;-webkit-tap-highlight-color:transparent}
+#vista{flex:1;display:flex;flex-direction:column;background:var(--palco,var(--bg))}
+:where(#app) a{color:inherit;text-decoration:none}
+:where(#app) button{font:inherit;color:inherit;cursor:pointer}
+#app :focus-visible{outline:2px solid var(--fuoco);outline-offset:2px}
+#app h1:focus{outline:0}   /* il titolo prende il fuoco solo per farsi leggere: non è un controllo */
+#app ::selection{background:var(--acc);color:var(--acc-ink)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.faint{color:var(--faint)}
+
+/* in alto, sempre a vista: il nome, l'età dei dati e «Soldi finti». Quando il numero grande esce dallo schermo, prende il posto del nome. */
+.testa{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 var(--g);background:var(--palco,var(--bg))}
+.marca{display:flex;align-items:center;gap:10px;min-height:44px}
+.marca svg{width:28px;height:28px;flex:none}
+.marca span{display:grid;line-height:1.15}
+.marca b{grid-area:1/1;font-size:16px;font-weight:700;white-space:nowrap;transition:opacity .18s}
+.attracco,.porta .nome{opacity:0}
+.porta .attracco{opacity:1}
+.eta{grid-row:2;font-size:13px;color:var(--faint)}
+.eta.fermo{color:var(--giu);font-weight:700}
+.finti{flex:none;padding:5px 11px;border:1.5px solid currentColor;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+
+/* il modello «per ambito»: la strategia si sceglie qui e resta scelta */
+.ambiti{position:sticky;top:110px;z-index:5;display:flex;align-items:center;gap:8px;padding:4px var(--g) 10px;background:var(--palco,var(--bg));overflow-x:auto;scrollbar-width:none}
+.ambiti::-webkit-scrollbar{display:none}
+.ambiti button{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:99px;background:var(--up);color:var(--soft);font-size:14px;font-weight:600;white-space:nowrap}
+.ambiti button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ambiti .sep{flex:none;padding:0 0 0 8px;font-size:13px;color:var(--faint);white-space:nowrap}
+.pallino{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,var(--faint))}
+.c1{--c:var(--c1)}.c2{--c:var(--c2)}.c3{--c:var(--c3)}.c4{--c:var(--c4)}.c5{--c:var(--c5)}.cl{--c:var(--cl)}
+
+/* la barra in basso */
+#app nav{position:sticky;bottom:0;z-index:5;display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:var(--telo,var(--bg));border-top:1px solid var(--line)}
+nav a{flex:1;display:grid;justify-items:center;align-content:center;gap:2px;min-height:56px;font-size:12px;font-weight:600;color:var(--faint)}
+nav a[aria-current]{color:var(--ink)}
+nav .ic{width:24px;height:24px}
+
+/* ---- i due piani ---- */
+.palco{padding-bottom:calc(var(--lembo) + 22px)}
+.telo{flex:1;position:relative;margin-top:calc(-1*var(--lembo));padding:2px 0 40px;border-radius:var(--r-telo) var(--r-telo) 0 0;background:var(--telo,var(--bg))}
+.telo>h2:first-child{margin-top:24px}
+.telo>:first-child:not(h2){margin-top:18px}
+
+/* ---- titoli ---- */
+h1{margin:8px var(--g) 8px;font-size:22px;line-height:1.2;font-weight:700}
+h1 small{font-size:15px;font-weight:400;color:var(--soft)}
+h2{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:32px var(--g) 10px;font-size:17px;line-height:1.25;font-weight:700}
+h2 small{font-size:13px;font-weight:400;color:var(--faint);text-align:right}
+.pad{margin-left:var(--g)!important;margin-right:var(--g)!important}
+
+/* ---- il numero grande ---- */
+.eroe{padding:0 var(--g)}
+.eroe p{margin:0}
+.cosa{font-size:14px;color:var(--soft)}
+.sf{font-style:normal;font-weight:700;color:var(--ink)}
+.eroe .big{margin-top:2px;font-size:var(--big);line-height:1.08;font-weight:700;letter-spacing:-.025em}
+.eroe .cambio{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-height:24px;font-size:16px;font-weight:700}
+.cambio>span:last-child{font-size:14px;font-weight:400;color:var(--faint)}
+.trova{margin:8px 0 0!important;font-size:15px;line-height:1.4;color:var(--soft)}
+.grafico .trova{margin:14px var(--g) 0!important}
+.grafico .seg{margin-top:10px}
+.trova.pad{margin:14px var(--g) 0!important}
+.su{color:var(--su)}.giu{color:var(--giu)}.pari{color:var(--faint)}
+/* freccia su o giù accanto a un numero: così non parla solo il colore */
+.fr{white-space:nowrap}
+.fr::before{content:"";display:inline-block;margin-right:.3em;border:.32em solid transparent;vertical-align:.08em}
+.fr.su::before{border-bottom:.5em solid currentColor;border-top:0}
+.fr.giu::before{border-top:.5em solid currentColor;border-bottom:0}
+.fr.pari::before{display:none}
+
+/* ---- scelte a pulsanti affiancati: il pollice scivola sulla scelta ---- */
+.seg{--pad:3px;--gap:0px;position:relative;display:flex;gap:var(--gap);margin:16px var(--g) 0;padding:var(--pad);border-radius:var(--r-s);background:var(--up)}
+.seg::before{content:"";position:absolute;top:var(--pad);bottom:var(--pad);left:var(--pad);width:calc((100% - 2*var(--pad) - (var(--n,1) - 1)*var(--gap))/var(--n,1));border-radius:max(0px,calc(var(--r-s) - var(--pad)));background:var(--pollice,var(--card));transform:translateX(calc(var(--i,0)*(100% + var(--gap))))}
+.seg.nessuno::before{display:none}
+.seg button{position:relative;flex:1;min-height:44px;padding:0 4px;border:0;border-radius:max(0px,calc(var(--r-s) - var(--pad)));background:none;color:var(--soft);font-size:14px;font-weight:600;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--pollice,var(--card));color:var(--pollice-ink,var(--ink))}
+.seg+.seg{margin-top:8px}
+.seg+.eroe{margin-top:18px}
+.seg+.righe,.seg+.gruppo{margin-top:10px}
+
+/* ---- grafico: la parte più bella della schermata ---- */
+.legenda{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:24px;margin:14px var(--g) 4px;font-size:13px;color:var(--soft)}
+.quando{margin-right:auto;color:var(--faint)}
+.l i{display:inline-block;width:14px;border-top:2px solid var(--traccia,var(--acc));vertical-align:middle;margin-right:5px}
+.l.rif i{border-top:2px dashed var(--rif)}
+.l.tend i{border-top:2px dotted var(--traccia,var(--acc))}
+.l b{color:var(--ink);font-weight:700}
+.tela{margin:0 var(--g);touch-action:pan-y}
+.palco .tela{margin:0 var(--g) 0 0;--bordo:var(--g)}   /* sul palco la linea parte dal bordo dello schermo */
+.tela svg{display:block;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.griglia{stroke:var(--line)}
+.tacca{font-size:12px;fill:var(--faint);font-variant-numeric:tabular-nums}
+.linea{stroke:var(--traccia,var(--acc));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.linea.rif{stroke:var(--rif);stroke-width:1.5;stroke-dasharray:5 4}
+.linea.tend{stroke-width:1.5;stroke-dasharray:1 5;opacity:.8}
+.punto{fill:var(--traccia,var(--acc));stroke:var(--palco,var(--bg));stroke-width:2.5}
+.punto.rif{fill:var(--rif)}
+.punto.tend{display:none}
+.eco{fill:none;stroke:var(--traccia,var(--acc));stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.legge .eco,body:not([data-stato=ok]) .eco{display:none}   /* il punto «vivo» pulsa solo se i dati sono freschi */
+.cursore{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3;opacity:.55}
+.sf-a{stop-color:var(--traccia,var(--acc));stop-opacity:var(--velo,.26)}.sf-b{stop-color:var(--traccia,var(--acc));stop-opacity:0}
+.nota{margin:8px var(--g) 0;font-size:13px;line-height:1.4;color:var(--faint)}
+.nota b{color:var(--soft)}
+.interr{display:inline-flex;align-items:center;min-height:44px;margin:2px var(--g) 0;padding:0;border:0;background:none;font-size:14px;font-weight:600;color:var(--legame,var(--ink));text-decoration:underline;text-underline-offset:3px}
+
+/* ---- righe: posizioni, strategie, contanti ---- */
+.righe{list-style:none;margin:0 var(--g);padding:0}
+.riga{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;align-items:center;gap:12px;min-height:64px;padding:8px 0}
+.righe li+li>.riga{border-top:1px solid var(--line)}
+.riga>.pallino{justify-self:center;width:12px;height:12px}
+.riga>.sotto{grid-column:2/-1;margin-top:-10px;font-size:13px;line-height:1.3;color:var(--soft)}
+.chi{display:grid;line-height:1.25}
+.chi b{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chi small{font-size:13px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contro{font-style:normal;font-size:12px;font-weight:600;padding:1px 6px;border-radius:99px;background:var(--up);color:var(--soft);vertical-align:1px}
+.val{display:grid;justify-items:end;line-height:1.25;text-align:right}
+.val b{font-size:15px;font-weight:700}
+.val .fr{font-size:13px;font-weight:700}
+.mini{flex:none}
+.mini .linea{stroke:var(--faint);stroke-width:1.6}.mini .punto{fill:var(--faint);stroke:none}
+.mini.su .linea{stroke:var(--su)}.mini.su .punto{fill:var(--su)}
+.mini.giu .linea{stroke:var(--giu)}.mini.giu .punto{fill:var(--giu)}
+.mini.largo{width:100%;height:44px}.mini.largo .punto{display:none}
+/* il simbolo ufficiale sta su una tessera chiara, così si riconosce su ogni sfondo; la sigla è il ripiego */
+.sim{--sim:36px;border-radius:var(--r-sim,10px);background:#fff;color:#16181a}
+.sim b{font-size:max(11px,calc(var(--sim)*.3));font-weight:800}
+.sim.cassa{background:var(--up);color:var(--soft)}
+.sim.giro{background:none;color:var(--soft)}
+.sim.cassa b{font-size:16px}
+.sim.cassa.parola b{font-size:12px;letter-spacing:0}   /* una sigla o un numero al posto di «€» */
+/* tante posizioni: le prime a vista, il resto si apre */
+.tante summary{cursor:pointer;list-style:none}
+.tante summary::-webkit-details-marker{display:none}
+.tante summary::after{transform:rotate(135deg);margin:-4px 5px 0 0}
+.tante[open] summary::after{transform:rotate(-45deg);margin:4px 5px 0 0}
+.tutti{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:8px var(--g) 0;font-size:14px;font-weight:600;color:var(--legame,var(--ink))}
+.tutti::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin-right:4px}
+
+/* ---- fogli, gruppi, carte ---- */
+.foglio{margin:0 var(--g);padding:16px;border-radius:var(--r);background:var(--card)}
+.foglio p{margin:0 0 8px;font-size:15px;line-height:1.45}
+.foglio>:last-child{margin-bottom:0}
+.foglio .nota{margin:10px 0 0;font-size:13px}
+.gruppo{margin:14px var(--g) 0;border-radius:var(--r);background:var(--card);overflow:hidden}
+.gtesta{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:64px;padding:10px 14px}
+.gtesta .pallino{justify-self:center;width:12px;height:12px}
+.gruppo .righe{margin:0 14px}
+.gruppo .nota{margin:0 14px 12px;font-size:14px;color:var(--soft)}
+.gtesta .chi b{white-space:normal}
+.gruppo .righe li:first-child>.riga{border-top:1px solid var(--line)}
+.carta{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px 12px;margin:12px var(--g) 0;padding:16px;border-radius:var(--r);background:var(--card)}
+.carta .chi b{white-space:normal;font-size:17px}
+.carta .mini,.carta .tags{grid-column:1/-1;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px var(--g) 0;padding:0}
+.tag{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:2px 10px;border-radius:99px;background:var(--up);color:var(--soft);font-size:13px;font-weight:600}
+.tag .ic{width:15px;height:15px}
+.tag.no{color:var(--ink)}
+.cosa-fa{margin:12px var(--g) 0;font-size:16px;line-height:1.45}
+
+/* quote: una barra divisa e la sua tabella */
+.quote{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden}
+.quote i{background:var(--c)}
+.quote.due{margin:0 var(--g)}
+.quote-t{display:flex;justify-content:space-between;gap:12px;margin:8px var(--g) 4px;font-size:14px;color:var(--soft)}
+.quote-t b{color:var(--ink);font-weight:700}
+.leg{width:100%;margin-top:10px;border-collapse:collapse;font-size:15px}
+.leg th{padding:0;text-align:left;font-weight:600}
+.leg .v{display:inline-flex;align-items:center;gap:9px;min-height:44px}
+.leg td{padding:0 0 0 10px;text-align:right;white-space:nowrap;font-weight:700}
+.leg td:last-child{width:46px;font-weight:400;color:var(--soft)}
+.leg tr+tr>*{border-top:1px solid var(--line)}
+
+/* come decide, a che punto è, quanto può perdere */
+.come{margin:0 var(--g)}
+.come div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0}
+.come div+div{border-top:1px solid var(--line)}
+.come dt{padding-top:2px;font-size:13px;font-weight:700;color:var(--soft)}
+.come dd{margin:0;font-size:15px;line-height:1.45}
+.passo{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 12px;margin-top:12px;font-size:14px}
+.passo span{color:var(--soft)}
+.passo i,.freno,.asta{position:relative;display:block;height:8px;border-radius:4px;background:var(--up)}
+.passo i{grid-column:1/-1}
+.passo i::after,.freno i,.asta i{content:"";position:absolute;inset:0 auto 0 0;width:var(--p);border-radius:4px;background:var(--acc)}
+.freno{margin-top:12px}
+.freno i{min-width:6px;background:var(--giu)}
+.freno u{position:absolute;top:-4px;bottom:-4px;left:var(--p);width:2px;background:var(--ink)}
+.dati{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px var(--g) 0}
+.dati div{padding:12px 14px;border-radius:var(--r);background:var(--card)}
+.dati dt{font-size:13px;color:var(--soft)}
+.dati dd{margin:2px 0 0;font-size:18px;font-weight:700}
+
+/* pagina di un titolo o di una moneta */
+.dietro{padding:0 calc(var(--g) - 8px)}
+.dietro button{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 12px 0 4px;border:0;background:none;font-size:15px;font-weight:600;color:var(--soft)}
+.capo-a{display:flex;align-items:center;gap:14px;margin:2px var(--g) 16px}
+.capo-a .sim{--sim:56px;border-radius:var(--r-sim,16px)}
+.capo-a h1{margin:0;font-size:24px}
+.capo-a p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+.comando{margin-top:30px}
+.comando button,.guasto button{min-height:44px;padding:0 16px;border:1.5px solid currentColor;border-radius:var(--r-s);background:none;font-weight:700}
+.esito{margin:0;font-size:15px;font-weight:700}.esito span{font-weight:400;color:var(--soft)}
+h2+.comando{margin-top:0}.comando+.comando{margin-top:12px}
+.comando button{margin-top:6px}
+
+/* diario e idee */
+.diario{list-style:none;margin:0 var(--g);padding:0}
+.fatto{display:grid;grid-template-columns:42px 36px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;padding:8px 0}
+.diario li+li .fatto{border-top:1px solid var(--line)}
+.fatto time{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
+.fatto .chi b{font-size:15px;font-weight:600;white-space:normal}
+.fatto .fr{font-size:14px;font-weight:700}
+.idea summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 12px;min-height:64px;padding:10px 0;cursor:pointer;list-style:none}
+.idea summary::-webkit-details-marker{display:none}
+.idea+.idea{border-top:1px solid var(--line)}
+.asta{grid-column:1/-1;height:6px}
+.idea p{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--soft)}
+.idea[open] summary .chi b::after{content:" · regola";font-weight:400;color:var(--faint)}
+.striscia{margin-top:4px}
+
+/* ---- pezzi delle schermate scritte nei dati: nome e valore, corsie, chi sta di guardia ---- */
+.kv div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:10px 0}
+.kv div:first-child{padding-top:0}.kv div:last-child{padding-bottom:0}
+.kv div+div{border-top:1px solid var(--line)}
+.kv dt{font-size:15px;line-height:1.3;color:var(--soft)}
+.kv dt small{display:block;font-size:13px;color:var(--faint)}
+.kv dd{margin:0;font-size:15px;font-weight:700;text-align:right;white-space:nowrap}
+.fatto.due{grid-template-columns:52px minmax(0,1fr) auto}
+.giro summary{list-style:none;cursor:pointer}
+.giro summary::-webkit-details-marker{display:none}
+.giro>p{margin:0 0 14px 52px;font-size:15px;line-height:1.45;color:var(--soft)}
+.apri::after{content:"Leggi tutto";text-decoration:underline;text-underline-offset:3px}
+.giro[open] .apri::after{content:"Chiudi"}
+/* le corsie: al centro il metro, a destra chi lo batte, a sinistra chi resta indietro */
+.corsie li+li>.corsia{border-top:1px solid var(--line)}
+.corsia{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;min-height:64px;padding:12px 0}
+.corsia .chi b{white-space:normal}
+.val small{font-size:13px;font-weight:400;color:var(--soft)}
+.binario{grid-column:1/-1;position:relative;height:10px;border-radius:5px;background:var(--up)}
+.binario::after{content:"";position:absolute;top:-3px;bottom:-3px;left:calc(50% - 1px);width:2px;background:var(--faint)}
+.binario i{position:absolute;top:0;bottom:0;width:var(--w);min-width:3px;background:var(--c,var(--acc))}
+.binario .su,.binario .pari{left:50%;border-radius:0 5px 5px 0;transform-origin:left}
+.binario .giu{right:50%;border-radius:5px 0 0 5px;transform-origin:right}
+.strada{margin-top:14px!important}
+.grafico+.kv{margin-top:14px}
+.quota .passo{margin-top:16px}.quota .nota{margin:8px 0 0}
+.accanto{margin-top:10px}
+.ora-stato{display:flex;align-items:center;gap:12px;min-height:56px;margin:6px var(--g) 0;padding:10px 14px;border-radius:var(--r);background:var(--card)}
+.ora-stato .chi b{white-space:normal;font-size:15px}
+.ora-stato .chi small{white-space:normal}
+a.ora-stato::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);flex:none;margin:0 4px 0 auto}
+.vivo{flex:none;width:10px;height:10px;border-radius:50%;background:var(--su)}
+body:not([data-stato=ok]) .vivo{background:var(--faint)}
+/* il sistema di disegno: campioni di colore e di carattere */
+.campioni{list-style:none;margin:0 var(--g);padding:0}
+.campioni li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:12px;min-height:58px}
+.campioni i{width:44px;height:44px;border-radius:var(--r-s);outline:1px solid var(--line);outline-offset:-1px}
+.campioni .chi :is(b,small){white-space:normal}
+.tipo{padding:12px 0;border-top:1px solid var(--line)}
+.tipo>small{display:block;margin:0 var(--g) 6px;font-size:13px;color:var(--faint)}
+.tipo>:not(small){margin-top:0!important;margin-bottom:0!important}
+
+/* mentre si collega: la schermata vera con i valori coperti da barre piatte. Titoli e nomi dei blocchi si leggono subito, niente luccichii */
+.carica :is(.da-te,.big,.cambio,.chi>*,.val>*,.trova,.nota,.foglio p,.sotto,.passo b,.leg td,.dati dd,.kv dd,.fatto time,.cosa-fa,.quote-t b,.tag){color:transparent!important;background:var(--up)!important;border-radius:4px}
+.carica :is(.da-te,.big,.cambio,.chi>*,.val>*,.trova,.nota,.foglio p,.sotto,.passo b,.leg td,.dati dd,.kv dd,.cosa-fa,.tag) *,.carica :is(.tela svg,.mini,.sim *,.quote i,.passo i::after,.freno i,.binario i,.vivo,.legenda,.interr,.pallino){visibility:hidden}
+.carica .passo i::after{display:none}
+.carica .sim{background:var(--up)!important}
+.carica :is(.big,.cambio,.chi>*,.val>*){width:fit-content}
+.carica .tela{border-radius:var(--r-s);background:var(--up)}
+body[data-stato=carico] .attracco{visibility:hidden}body[data-stato=carico] .porta .nome{opacity:1;transform:none}   /* mentre si collega non c'è ancora un numero da portare in alto */
+
+/* avvisi e vuoti */
+.vuoto{margin:12px var(--g) 0;padding:14px;border-radius:var(--r);background:var(--up);font-size:15px;line-height:1.45;color:var(--soft)}
+.vuoto b{color:var(--ink)}
+.guasto{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px 10px;margin:4px var(--g) 12px;padding:12px 14px;border:1.5px solid var(--giu);border-radius:var(--r);background:var(--giu-ch);font-size:15px;line-height:1.4}
+.guasto .ic{margin-top:1px;color:var(--giu)}.guasto b{display:block}
+.guasto [data-azioni]{grid-column:2}
+.vecchi{display:flex;align-items:flex-start;gap:10px;margin:4px var(--g) 12px;padding:10px 14px;border-radius:var(--r);background:var(--up);font-size:14px;line-height:1.4}
+.vecchi .ic{margin-top:1px;color:var(--giu)}
+
+/* ---- movimento: spiega cosa succede. Chi ha chiesto di ridurlo tiene solo le risposte al tocco e le dissolvenze brevi. ---- */
+a.riga:active,.carta:active,.gtesta:active,a.fatto:active,.tutti:active,.leg a:active{opacity:.6}
+/* nei passaggi le fasce fisse stanno ferme: si muove solo il contenuto, e il simbolo toccato viaggia fino al suo posto */
+.testa{view-transition-name:testa}.ambiti{view-transition-name:ambiti}#app nav{view-transition-name:barra}
+html[data-morf=simbolo] .capo-a .sim{view-transition-name:simbolo}
+::view-transition-group(*){animation-duration:.36s;animation-timing-function:var(--molla)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none}::view-transition-old(*),::view-transition-new(*){animation-duration:.12s}}
+@media(prefers-reduced-motion:no-preference){
+  .seg button,.ambiti button,nav a{transition:background-color .15s,color .15s}
+  .seg::before{transition:transform .32s var(--molla)}
+  .seg.scorre button[aria-pressed=true]{animation:arriva .01s .3s backwards}   /* solo quando il pollice scivola: il colore arriva sul pulsante insieme a lui */
+  .marca b{transition:opacity .18s,transform .32s var(--molla)}
+  .attracco{transform:translateY(9px)}.porta .nome{transform:translateY(-9px)}.porta .attracco{transform:none}
+  a.riga,.carta,a.fatto,.gtesta{transition:transform .14s ease-out,opacity .14s}
+  a.riga:active,.carta:active,a.fatto:active,.gtesta:active{transform:scale(.985)}
+  /* il momento scritto apposta: la linea si disegna mentre il numero grande conta, poi il punto di «adesso» resta vivo */
+  .tela svg:not(.ferma) .linea.tu{stroke-dasharray:1;animation:traccia .9s var(--molla) backwards}   /* si parte dalla linea intera: se il movimento non parte, la linea c'è lo stesso */
+  .tela svg:not(.ferma) :is(.area,.linea.rif,.linea.tend){animation:appare .6s .3s ease-out backwards}
+  .tela svg:not(.ferma) .punto{animation:appare .2s .7s ease-out backwards}
+  .eco{animation:eco 2.6s 1s ease-out infinite}
+  .binario i{animation:cresce .5s var(--molla) backwards}   /* le corsie partono dal metro e arrivano dove dice il numero */
+  html[data-vt]::view-transition-old(root),html[data-vt]::view-transition-new(root){mix-blend-mode:normal;animation-duration:.36s;animation-timing-function:var(--molla)}
+  html[data-vt=avanti]::view-transition-old(root){animation-name:via-sx}
+  html[data-vt=avanti]::view-transition-new(root){animation-name:da-dx}
+  html[data-vt=indietro]::view-transition-old(root){animation-name:via-dx;z-index:1}
+  html[data-vt=indietro]::view-transition-new(root){animation-name:da-sx}
+  html[data-vt=scheda]::view-transition-old(root){animation:sparisce .12s ease-out both}
+  html[data-vt=scheda]::view-transition-new(root){animation:sale .34s var(--molla) both}
+}
+@keyframes arriva{from{background-color:transparent;color:var(--soft)}}
+@keyframes traccia{from{stroke-dashoffset:1}}
+@keyframes appare{from{opacity:0}}
+@keyframes sparisce{to{opacity:0}}
+@keyframes sale{from{opacity:0;transform:translateY(10px)}}
+@keyframes cresce{from{transform:scaleX(0)}}
+@keyframes eco{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(3.4)}}
+@keyframes via-sx{to{transform:translateX(-22%);opacity:.3}}
+@keyframes da-dx{from{transform:translateX(100%)}}
+@keyframes via-dx{to{transform:translateX(100%)}}
+@keyframes da-sx{from{transform:translateX(-22%);opacity:.3}}
+/* a schermo grande l'app è una colonna in mezzo: il contenuto che scivola non esce dalla colonna */
+@media(min-width:600px){::view-transition-group(root){clip-path:inset(0 calc(50% - 206px))}}
+/* da te: la riga in testa a Oggi, e il foglio della decisione subito sotto */
+.da-te{margin:0 var(--g) 16px;font-size:15px;line-height:1.4;color:var(--soft)}
+.da-te b{margin-right:8px;color:var(--ink)}
+.palco>.comando{margin-bottom:22px}
+/* un numero che non c'è ancora: lo dice a parole, piccolo */
+.manca{font-size:14px;font-weight:400;color:var(--faint);white-space:normal}
+/* un prezzo molto lungo (monete da frazioni di centesimo) si scrive più piccolo, per stare nello schermo anche col testo ingrandito */
+.eroe .big.lungo{font-size:calc(var(--big)*.68)}
+
+/* Cryptus, proposta B «Nero a colori»: nero, angoli vivi, un colore pieno per ogni prova.
+   Tutto quello che appartiene a una prova sta su un blocco del suo colore, scritto in nero: la riga, la carta, e il palco intero quando la apri.
+   Chi sale e chi scende non si distingue dal colore: una perdita è un blocco pieno con la freccia in giù.
+   Carattere: Schibsted Grotesk, pesante e stretto di spazi. */
+:root{--bg:#000;--palco:#000;--telo:#000;--card:#161616;--up:#262626;--line:#2e2e2e;--ink:#fff;--soft:#d2d2d2;--faint:#9d9d9d;--inv:#000;
+  --acc:#fff;--acc-ink:#000;--rif:#9d9d9d;--su:#fff;--giu:#fff;--giu-ch:#000;--fuoco:#fff;
+  --c1:#ffd60a;--c2:#5a84ff;--c3:#ff6fb1;--c4:#22d3c5;--c5:#fff;--cl:#5a5a5a;
+  --g:16px;--big:44px;--r:0px;--r-s:0px;--r-sim:0px;--pollice:#fff;--pollice-ink:#000;--velo:.22;
+  --font:"Schibsted Grotesk",system-ui,sans-serif;color-scheme:dark}
+#app:has(.palco.c1){--palco:var(--c1)}#app:has(.palco.c2){--palco:var(--c2)}#app:has(.palco.c3){--palco:var(--c3)}#app:has(.palco.c4){--palco:var(--c4)}#app:has(.palco.c5){--palco:var(--c5)}
+body{background:#000}
+#app,.num,.fatto time,.tacca{font-variant-numeric:lining-nums}   /* le cifre a larghezza fissa di questo carattere sembrano da macchina da scrivere: qui no */
+h1{font-size:28px;font-weight:800;letter-spacing:-.025em}
+h2{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.eroe .big{font-weight:800;letter-spacing:-.035em}
+.fr.giu{padding:0 5px;background:var(--ink);color:var(--inv)}
+.pari{color:var(--faint)}
+/* su un blocco di colore si scrive in nero */
+#app:has(.palco[class*=" c"]) .testa,.palco[class*=" c"],.riga[class*=" c"],.carta,.gtesta{--ink:#000;--soft:#000;--faint:#000;--su:#000;--giu:#000;--inv:var(--palco,var(--c));--line:rgb(0 0 0/.22);--up:rgb(0 0 0/.12);--acc:#000;--traccia:#000;--fuoco:#000;--pollice:#000;--pollice-ink:var(--c);color:#000}
+.riga[class*=" c"],.carta,.gtesta{--inv:var(--c)}
+.righe .riga[class*=" c"]{margin:0 calc(-1*var(--g));padding:10px var(--g);background:var(--c)}
+.righe li+li>.riga[class*=" c"]{border-top:2px solid #000}
+.riga[class*=" c"] .pallino,.gtesta .pallino{background:#000}
+.carta{margin:0;padding:18px var(--g);border-top:2px solid #000;background:var(--c)}
+#app .riga[class*=" c"]:focus-visible,#app .carta:focus-visible,#app .gtesta:focus-visible{outline-offset:-5px}   /* su un blocco l'anello sta dentro, dove si vede */
+.carta .tag{background:#000;color:#fff}
+.gruppo{margin:0;border-top:2px solid #000;background:none}
+.gtesta{padding:12px var(--g);background:var(--c)}
+.gruppo .righe{margin:0 var(--g)}
+.gruppo .nota{margin:12px var(--g)}
+.gruppo .righe li:first-child>.riga{border-top:0}
+.pallino{border-radius:0}
+.finti{border-width:2px}
+.seg{--pad:0px;border:2px solid var(--ink);background:none}
+.tag,.contro{border-radius:0}
+.tag.no{background:var(--ink);color:var(--inv)}
+.eta.fermo{justify-self:start;padding:0 4px;background:var(--ink);color:var(--inv)}
+.guasto{border:2px solid #fff}
+.vecchi{background:#fff;color:#000}
+.vecchi .ic{color:#000}
+.passo i,.freno,.asta,.passo i::after,.freno i,.asta i{border-radius:0}
+.freno i{background:#fff}
+.quote{border-radius:0;height:18px}
+#app nav{border-top:2px solid #fff;padding:0 0 env(safe-area-inset-bottom);background:#000}
+nav a{min-height:62px}
+nav a[aria-current]{background:#fff;color:#000}
+.comando button,.guasto button{border-width:2px}
+.vivo{border-radius:0}
+.ora-stato{border:2px solid var(--ink);background:none}
+/* il blocco toccato si apre e diventa il palco della sua prova */
+html[data-morf=blocco] .palco{view-transition-name:blocco}
+::view-transition-old(blocco),::view-transition-new(blocco){height:100%;object-fit:none;object-position:0 0}
+/* prima che arrivino i dati, e in fondo la strada per tornare alle altre due app */
+.attesa{padding:24px var(--g)}.attesa p{color:var(--soft);line-height:1.5}
+.altre{max-width:460px;margin:18px auto 0;padding:0 var(--g) 16px;font:400 14px/1.6 var(--font);color:var(--faint)}.altre a{display:inline-block;padding:9px 0;color:var(--soft);text-underline-offset:3px}
