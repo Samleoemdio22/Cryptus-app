@@ -29,7 +29,10 @@
 
   /* ---- simboli ufficiali: chi sta in simboli.css ha il suo segno, gli altri la sigla ---- */
   const HA = new Set();
-  const sim = s => `<span class="sim${HA.has(s) ? ' ha' : ''}" data-s="${esc(s)}" aria-hidden="true"><i></i><b>${esc(s.slice(0, 4))}</b></span>`;
+  /* chi non è nel carattere prende l'immagine da CoinGecko, mai salvata; il server manda solo l'indirizzo. Se non arriva resta la sigla */
+  const CG = 'https://coin-images.coingecko.com', senzaFoto = new Set(), foto = s => { const x = app && app.loghi && app.loghi[s]; return x && !HA.has(s) && !senzaFoto.has(s) && /^\/coins\/images\/\d+\/small\/[\w%.()+?-]+$/.test(x) ? CG + x : ''; };
+  const sim = s => { const f = foto(s); return `<span class="sim${HA.has(s) ? ' ha' : f ? ' foto' : ''}" data-s="${esc(s)}" aria-hidden="true">${f ? `<img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">` : '<i></i>'}<b${s.length > 4 ? ' class="lunga"' : ''}>${esc(s.slice(0, 6))}</b></span>`; };
+  document.addEventListener('error', e => { const x = e.target.closest && e.target.closest('.sim.foto'); if (x) { senzaFoto.add(x.dataset.s); x.classList.remove('foto'); e.target.remove(); } }, true);
 
   /* ---- il numero che conta: va da un valore all'altro rallentando, e alla fine scrive il testo esatto ---- */
   const corse = new WeakMap();
@@ -93,6 +96,7 @@
     el.onblur = () => leggi(null);
     leggi(null); if (big && nuovo) corri(big, c.vivo.da, a[n - 1], c.vivo.fmt, fine.big);
   }
+  const piatta = p => p.every(v => v === p[0]);   /* una linea mai mossa sembra un grafico rotto: al suo posto si dice cosa si aspetta */
   /* grafico piccolo per le righe di una lista: solo l'andamento, senza numeri */
   const mini = (p, cl = '') => { const W = 60, H = 26, lo = Math.min(...p), hi = Math.max(...p), Y = v => 3.5 + (hi - v) / (hi - lo || 1) * (H - 7), X = i => 1 + i / (p.length - 1) * (W - 5);
     return `<svg class="mini ${cl}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="linea" fill="none" vector-effect="non-scaling-stroke" d="${p.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + (hi === lo ? H / 2 : Y(v)).toFixed(1)).join('')}"/><circle class="punto" cx="${X(p.length - 1)}" cy="${hi === lo ? H / 2 : Y(p.at(-1))}" r="2.5"/></svg>`; };
@@ -205,5 +209,5 @@
   const t0 = Date.now(), fra = m => m < 1 ? 'adesso' : m < 60 ? Math.ceil(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.floor(m % 60)).padStart(2, '0') + ' min';
   setInterval(() => { for (const e of $$('[data-fra]')) { const t = fra(e.dataset.fra - (Date.now() - t0) / 6e4); if (e.textContent !== t) e.textContent = t; } }, 15000);
 
-  window.Proto = { S, esc, fra, ar, num, eur, seur, pct, usd, susd, verso, fr, quote, retta, sim, mini, g, avvia, aggiorna, indietro, apri, set, rendi, di, };
+  window.Proto = { S, esc, fra, ar, num, eur, seur, pct, usd, susd, verso, fr, quote, retta, sim, mini, piatta, g, avvia, aggiorna, indietro, apri, set, rendi, di, };
 })();
