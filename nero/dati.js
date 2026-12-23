@@ -62,7 +62,7 @@ window.traduci = (n, L) => {
       eta: 'aggiornata alle ' + ora(n.ts), fermi: 'dati fermi alle ' + ora(n.ts), fermiBreve: 'alle ' + ora(n.ts), vecchi: [`Dati fermi alle ${ora(n.ts)}.`, 'Continuo a provare da sola.'], guasto: ['I dati non arrivano', `Continuo a provare da sola. Qui sotto vedi gli ultimi arrivati, delle ${ora(n.ts)}.`],
     },
     giri: n.giri.map(x => ({ gg: x.gg, ora: x.ora, testo: `Giro di controllo: ${x.rc === 0 ? 'fatto' : 'non riuscito'}, ${x.min === 1 ? 'un minuto' : x.min + ' minuti'}.` })),
-    idee: { provate: I.provate, asticella: I.asticella,
+    idee: { provate: I.provate, asticella: I.asticella, soglia: I.soglia ?? I.asticella,
       ultimo: u && { quando: giorno(u.ts), titolo: `${maiuscola(u.autore)} ha proposto, l'esame ha ${u.voto === 'PASSA' ? 'promosso' : 'bocciato'}.`, voci: [[maiuscola(u.autore), `«${u.nome}» è l'idea della settimana.`], ['Volpe', u.volpe]].map(([a, b]) => [a, String(b).replace(/[<>&]/g, ' ')]), voto: u.distacco },
       esame: I.esame.map(x => ({ ...x, regola: REGOLE[x.id] || '' })), misureNota: 'Queste non hanno soldi, nemmeno finti. Si guarda solo come sarebbero andate, fuori dai 10.000 €.',
       chi: Object.entries((I.voti[0] || [0, {}])[1]).map(([k, v]) => ({ nome: NOMI[k] || k, voto: v })), chiNota: `Voto dell'ultimo giorno contato. Contati ${I.giorni} giorni su ${I.di}. Decide la lettura più severa, quella che toglie la forza dell'ultima settimana.`, chiVuoto: 'Ancora nessun voto: il primo arriva un giorno dopo le prime previsioni.',
